@@ -1,0 +1,13 @@
+# 依赖与构建产物
+node_modules/
+dist/
+test-output/
+
+# 本地测试 / 临时目录
+.edge-*/
+*.log
+
+# 发布用二进制（放到 GitHub Releases 附件，不进仓库）
+/电路仿真实验室.exe
+/电路仿真实验室-演示.mp4
+*.zip

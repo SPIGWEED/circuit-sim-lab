@@ -1,0 +1,2642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电路仿真实验室 · 通用技术</title>
+<style>
+:root{--bg:#eef2f8;--panel:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--brand:#2563eb;--warn:#dc2626}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:16px;margin-right:4px}
+.gap{flex:1}
+button{font:inherit;border:1px solid var(--line);background:#f8fafc;color:var(--ink);padding:4px 10px;border-radius:6px;cursor:pointer}
+button:hover{background:#eef4ff;border-color:#b7c9f2}
+button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+button.danger:hover{background:#fee2e2;border-color:#f5b5b5;color:var(--warn)}
+button.wide{display:block;width:100%;margin:4px 0;text-align:left}
+select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+#zoomLbl{min-width:44px;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+#main{flex:1;display:flex;min-height:0}
+#left{width:286px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow:auto}
+#right{width:282px;flex:none;background:var(--panel);border-left:1px solid var(--line);overflow:auto}
+#stage{flex:1;display:flex;flex-direction:column;min-width:0}
+#cvWrap{flex:1;position:relative;min-height:0;background:#fbfcfe}
+#cv{position:absolute;inset:0;width:100%;height:100%;cursor:default;touch-action:none}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:6px 12px;border-radius:8px;display:none;max-width:70%}
+#chartWrap{height:clamp(120px,22vh,196px);flex:none;background:var(--panel);border-top:1px solid var(--line);display:flex}
+#chartWrap.closed{height:0;border-top:none;overflow:hidden}
+#chartBox{flex:1;position:relative;min-width:0}
+#chart{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize}
+#legend{width:150px;flex:none;border-left:1px solid var(--line);padding:8px 10px;overflow:auto;font-size:13px}
+#legend .li{display:flex;align-items:center;gap:6px;padding:2px 0}
+#legend .sw{width:11px;height:11px;border-radius:3px;flex:none}
+#legend .nm{font-weight:700;width:18px}
+#legend .vl{margin-left:auto;font-variant-numeric:tabular-nums}
+.current-ramp{height:18px;border-radius:5px;margin:7px 0 4px;box-shadow:inset 0 0 0 1px rgba(15,23,42,.15)}
+.current-ramp-labels{display:flex;justify-content:space-between;font-size:12px;color:#475569;font-variant-numeric:tabular-nums}
+.current-off{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:13px;color:#475569}
+.current-off .sw{width:14px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(15,23,42,.12)}
+.sec{border-bottom:1px solid var(--line)}
+.sec-h{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;cursor:pointer;font-weight:700;user-select:none}
+.sec-h:hover{background:#f5f8fd}
+.sec-h .ar{font-style:normal;color:var(--muted);transition:transform .15s}
+.sec[data-open="0"] .sec-b{display:none}
+.sec[data-open="0"] .ar{transform:rotate(-90deg)}
+.sec-b{padding:2px 10px 10px}
+#palette{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pal{display:flex;align-items:center;gap:5px;padding:3px 5px;border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;font:inherit;text-align:left;min-width:0}
+.pal:hover{background:#eef4ff;border-color:#b7c9f2}
+.pal canvas{width:40px;height:28px;flex:none}
+.pal span{font-size:12px;line-height:1.25;white-space:normal;min-width:0;word-break:break-word}
+.hint{color:var(--muted);font-size:13px;line-height:1.7}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0}
+.row label{color:var(--muted)}
+.row b{font-variant-numeric:tabular-nums}
+input[type=number]{width:88px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;font:inherit}
+input[type=text],input[type=password]{width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:6px;font:inherit}
+input[type=range]{width:100%;accent-color:var(--brand)}
+textarea{width:100%;padding:5px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13px;resize:vertical;display:block;margin:4px 0}
+#aiMsg.warn{color:var(--warn)}
+.tpl{display:flex;align-items:center;gap:4px;padding:3px 0}
+.tpl-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpl button{padding:2px 7px;font-size:13px;flex:none}
+#tplMsg{min-height:18px;color:var(--brand)}
+#tplMsg.warn{color:var(--warn)}
+.chk{display:flex;align-items:center;gap:6px;padding:4px 0;cursor:pointer}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+.kv span{color:var(--muted)}
+.kv b{text-align:right;font-variant-numeric:tabular-nums}
+.kv .note{grid-column:1/-1;font-size:13px;line-height:1.55;color:var(--muted);padding:1px 0 4px}
+hr{border:none;border-top:1px dashed var(--line);margin:8px 0}
+/* 触屏长按弹出的快捷菜单 */
+#actMenu{position:absolute;display:none;gap:6px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 20px rgba(15,23,42,.18);z-index:5}
+#actMenu button{padding:7px 12px;font-size:14px}
+/* 大屏 / 投影：整体再放大一档 */
+@media (min-width:1700px),(min-height:1050px){
+  body{font-size:15px}
+  .brand{font-size:17px}
+  .hint,.kv,.kv .note,#legend,.tpl button,.current-off{font-size:14px}
+  .pal span,.current-ramp-labels{font-size:13px}
+  #left{width:300px} #right{width:296px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="brand">电路仿真实验室</span>
+    <select id="preset"><option value="">示例电路…</option></select>
+    <span class="gap"></span>
+    <button id="btnUndo" title="Ctrl+Z">撤销</button>
+    <button id="btnRedo" title="Ctrl+Y 或 Ctrl+Shift+Z">重做</button>
+    <button id="btnChart" class="on" title="显示 / 隐藏底部的电位曲线">曲线</button>
+    <button id="btnFit">适应窗口</button>
+    <button id="btnZoomOut" title="缩小">－</button><span id="zoomLbl">100%</span><button id="btnZoomIn" title="放大">＋</button>
+    <button id="btnClear" class="danger">清空</button>
+  </header>
+  <div id="main">
+    <aside id="left">
+      <div class="sec" data-open="0"><div class="sec-h"><span>元件库</span><i class="ar">▾</i></div>
+        <div class="sec-b"><div id="palette"></div></div></div>
+      <div class="sec" data-open="1"><div class="sec-h"><span>AI 画电路</span><i class="ar">▾</i></div>
+        <div class="sec-b">
+          <textarea id="aiReq" rows="2" placeholder="说说你想要什么电路，例如：6V 电源、一个开关和一个 10Ω 电阻串联，闭合开关后电阻两端电压是多少"></textarea>
+          <button id="btnAiAsk" class="wide">让 AI 生成并打开</button>
+          <div class="row"><button id="btnAiPrompt">复制提示词</button><button id="btnAiCfg">AI 接口设置</button></div>
+          <div id="aiCfg" style="display:none">
+            <div class="row"><label>接口地址（/chat/completions）</label></div>
+            <input id="aiUrl" type="text" placeholder="https://api.deepseek.com/chat/completions">
+            <div class="row"><label>密钥</label></div>
+            <input id="aiKey" type="password" placeholder="sk-...">
+            <div class="row"><label>模型</label></div>
+            <input id="aiModel" type="text" placeholder="deepseek-chat">
+            <button id="btnAiSave" class="wide">保存接口设置</button>
+            <div class="hint">支持任何 OpenAI 兼容的 /chat/completions 接口（地址、密钥、模型名以服务商文档为准）。密钥只保存在本机浏览器里。没有接口也能用：点「复制提示词」发给任意 AI，再把 AI 返回的 JSON 粘贴到下面。</div>
+          </div>
+          <textarea id="aiJson" rows="2" placeholder="把 AI 返回的电路 JSON 粘贴到这里，点下面按钮直接打开"></textarea>
+          <button id="btnAiApply" class="wide">生成并打开电路</button>
+          <div class="hint" id="aiMsg"></div>
+        </div></div>
+      <div class="sec" data-open="1"><div class="sec-h"><span>我的模板</span><i class="ar">▾</i></div>
+        <div class="sec-b">
+          <button id="btnNew" class="wide">新建空白电路</button>
+          <input id="tplName" type="text" maxlength="40" placeholder="给模板起个名字">
+          <button id="btnTplSave" class="wide">保存当前电路为模板</button>
+          <button id="btnTplImport" class="wide">导入模板文件…</button>
+          <input id="tplFile" type="file" accept=".json,application/json" style="display:none">
+          <div id="tplList"></div>
+          <div class="hint" id="tplMsg"></div>
+        </div></div>
+      <div class="sec" data-open="1"><div class="sec-h"><span>工具</span><i class="ar">▾</i></div>
+        <div class="sec-b">
+          <button id="toolSel" class="wide on">选择 / 移动</button>
+          <button id="toolBox" class="wide">框选 / 批量</button>
+          <button id="toolProbe" class="wide">探针测量</button>
+          <button id="btnDel" class="wide danger">删除选中的元件 / 导线</button>
+          <div class="row"><button id="btnCompBig">放大元件 ＋</button><button id="btnCompShrink">缩小元件 －</button></div>
+          <div class="hint">放大 / 缩小：选择模式作用于选中的元件，框选模式作用于框里的元件；什么都没选中时 = 全部元件（选中导线 / 连接点时不缩放）。也可以按键盘 + / −。<br>
+            选中后拖动任意一个 = 整体移动；按 Delete 或右键 = 批量删除。<br>
+            单击引脚 / 连接点 = 选中这个节点，可以从这里接线，也可以删掉连在它上面的线路。</div>
+        </div></div>
+      <div class="sec" data-open="0"><div class="sec-h"><span>显示</span><i class="ar">▾</i></div>
+        <div class="sec-b">
+          <button id="tgFlow" class="wide on">电流配色</button>
+          <button id="tgMotion" class="wide on">流动效果</button>
+          <button id="tgV" class="wide on">各点电位</button>
+          <button id="tgI" class="wide on">导线电流</button>
+          <button id="tgLabel" class="wide on">显示标签</button>
+          <button id="tgLabelComps" class="wide on">元件名称与状态</button>
+          <div class="row"><label>标签大小</label><b id="labelSizeVal">100%</b></div>
+          <div class="row"><button id="btnLabelBig">放大标签 ＋</button><button id="btnLabelSmall">缩小标签 －</button></div>
+          <button id="btnLabelShow" class="wide" disabled>没有被隐藏的标签</button>
+          <div class="row"><label>箭头速度变化</label><b id="flowSpeedVal">×1.0</b></div>
+          <input type="range" id="flowSpeedGain" min="0.3" max="3" step="0.1" value="1">
+          <div class="row"><label>颜色变化快慢</label><b id="flowColorVal">×1.0</b></div>
+          <input type="range" id="flowColorGain" min="0.3" max="3" step="0.1" value="1">
+          <div class="hint">电流越大，颜色按 蓝→青→绿→黄→橙→红 变化（不靠深浅），箭头也越快；电流每增大 10 倍变化量相同。<br>
+            1 μA 是青蓝最慢，1 A 是红色最快；比 1 μA 更小的电流都算最青蓝最慢。灰色表示电流小于 100 nA。<br>
+            两个滑块可手动调大 / 调小颜色和箭头速度随电流变化的快慢：倍率 > 1 时，大电流之间的差别更明显；倍率 < 1 时，小电流之间的差别更明显。<br>
+            标签：可整体隐藏 / 显示，可单独隐藏元件名称与状态，可放大 / 缩小（60%～200%）；在某个标签上点右键 = 只隐藏它。<br>元件内部不显示电流。</div>
+        </div></div>
+      <div class="sec" data-open="0"><div class="sec-h"><span>仿真</span><i class="ar">▾</i></div>
+        <div class="sec-b">
+          <label class="chk"><input type="checkbox" id="ckTrans" checked> 电容实时充放电</label>
+          <button id="btnResetCap" class="wide">电容放电 / 归零</button>
+          <button id="btnSteady" class="wide">直接看稳定后</button>
+          <div class="hint">仿真时间 <b id="simT">0.000 s</b></div>
+        </div></div>
+    </aside>
+    <div id="stage">
+      <div id="cvWrap"><canvas id="cv"></canvas><div id="actMenu"></div><div id="msg"></div></div>
+      <div id="chartWrap">
+        <div id="chartBox"><canvas id="chart"></canvas></div>
+        <div id="legend"></div>
+      </div>
+    </div>
+    <aside id="right">
+      <div class="sec" data-open="1"><div class="sec-h"><span>属性</span><i class="ar">▾</i></div><div class="sec-b" id="propBody"></div></div>
+      <div class="sec" data-open="1"><div class="sec-h"><span>测量读数</span><i class="ar">▾</i></div><div class="sec-b" id="probeBody"></div></div>
+      <div class="sec" data-open="0"><div class="sec-h"><span>怎么接线</span><i class="ar">▾</i></div>
+        <div class="sec-b hint">
+          1. 点一下元件的<b>引脚圆点</b>，再点另一个引脚 → 连上一根导线。<br>
+          2. 途中点空白处 → 自动放一个<b>连接点</b>并继续走线。<br>
+          3. 点导线或连接点可以接着往下接；<b>Esc</b> 或右键取消。<br>
+          4. <b>右键</b>元件 / 导线 = 删除；拖动空白处 = 平移；滚轮 = 缩放。<br>
+          5. 选中元件按 <b>R</b> 旋转、<b>M</b> 左右镜像、<b>Shift+M</b> 上下镜像；双击开关 = 闭合 / 断开。<br>
+          6. 底部曲线：把可调元件从最小扫到最大，画出各点电位的变化；直接在图上拖动也能改阻值。<br>
+          7. 画面上的标签（电位、电流、元件名称、探针读数）都是同一种「小箭头 + 标签」，箭头指向对应的节点或元件；按住标签可以直接拖动，位置会记住，换电路或撤销时清空。在标签上点右键 = 隐藏这个标签（左侧「显示」里可以整体显示 / 隐藏、调大小、恢复被隐藏的标签）。
+        </div></div>
+      <div class="sec" data-open="1"><div class="sec-h"><span>电流颜色</span><i class="ar">▾</i></div>
+        <div class="sec-b" id="currentLegend"></div></div>
+    </aside>
+  </div>
+</div>
+
+<script id="engine">
+/* ======================= 电路求解引擎 ======================= */
+'use strict';
+const RW = 1e-3;      // 导线等效电阻(Ω) —— 极小，用来求出每段导线里的电流
+const GMIN = 1e-10;   // 每个节点对地的极小泄漏电导，保证矩阵不奇异
+const VT = 0.025852;  // 热电压(V)
+const IS = 1e-14;     // 硅三极管饱和电流(A)
+const LED_IS = 1e-18, LED_NF = 2;   // 发光二极管：理想因子 2，正向压降约 1.9 V
+
+const COMP_DEFS = {
+  source:   { label:'直流电源',   prefix:'E',   terms:['+','−'],        def:{V:6} },
+  vcc:      { label:'电源正极 +V', prefix:'VCC', terms:['+V'],           def:{V:5} },
+  gnd:      { label:'接地 GND',   prefix:'GND', terms:['GND'],          def:{} },
+  resistor: { label:'定值电阻',   prefix:'R',   terms:['1','2'],        def:{R:10} },
+  rheostat: { label:'变阻器（两接线柱）', prefix:'RP',  terms:['1','2'],        def:{Rmax:100,k:0.5} },
+  rheostat4:{ label:'变阻器（四接线柱）', prefix:'RP',  terms:['A 左下','B 右下','C 左上','D 右上'], def:{Rmax:100,k:0.5} },
+  pot:      { label:'电位器',     prefix:'RP',  terms:['1','W','2'],    def:{Rmax:100,k:0.5} },
+  ldr:      { label:'光敏电阻',   prefix:'RG',  terms:['1','2'],        def:{Rdark:2000,Rlight:200,light:50} },
+  ntc:      { label:'热敏电阻',   prefix:'RT',  terms:['1','2'],        def:{R25:1000,B:3950,T:25} },
+  switch:   { label:'开关',       prefix:'S',   terms:['1','2'],        def:{closed:false} },
+  lamp:     { label:'小灯泡',     prefix:'L',   terms:['1','2'],        def:{R:10} },
+  buzzer:   { label:'蜂鸣器',     prefix:'BZ',  terms:['1','2'],        def:{R:200} },
+  led:      { label:'发光二极管', prefix:'LED', terms:['+','−'],        def:{} },
+  diode:    { label:'二极管',     prefix:'D',   terms:['+','−'],        def:{} },
+  npn:      { label:'三极管 NPN', prefix:'V',   terms:['C','B','E'],    def:{beta:100} },
+  pnp:      { label:'三极管 PNP', prefix:'V',   terms:['E','B','C'],    def:{beta:100} },
+  cap:      { label:'电容',       prefix:'C',   terms:['1','2'],        def:{C:1000} },
+  relay:    { label:'继电器',     prefix:'K',   terms:['线圈+','线圈−','触点1','触点2'], def:{Rcoil:100,Ith:30} },
+  voltmeter:{ label:'电压表',     prefix:'V',   terms:['+','−'],        def:{} },
+  ammeter:  { label:'电流表',     prefix:'A',   terms:['+','−'],        def:{} }
+};
+/* 各元件引脚在元件本地坐标中的位置（未旋转） */
+const TERM_POS = {
+  source:[[-60,0],[60,0]], vcc:[[0,20]], gnd:[[0,-20]],
+  resistor:[[-60,0],[60,0]], rheostat:[[-60,0],[60,0]], rheostat4:[[-60,0],[60,0],[-34,-40],[34,-40]], pot:[[-60,0],[0,-60],[60,0]],
+  ldr:[[-60,0],[60,0]], ntc:[[-60,0],[60,0]], switch:[[-60,0],[60,0]],
+  lamp:[[-60,0],[60,0]], buzzer:[[-60,0],[60,0]],
+  led:[[-60,0],[60,0]], diode:[[-60,0],[60,0]],
+  npn:[[40,-60],[-60,0],[40,60]], pnp:[[40,-60],[-60,0],[40,60]],
+  cap:[[-60,0],[60,0]], relay:[[-60,-40],[-60,40],[60,-40],[60,40]],
+  voltmeter:[[-60,0],[60,0]], ammeter:[[-60,0],[60,0]]
+};
+/* 可调元件：key 是可调参数，smin 是曲线扫描的起点（避开 R=0 的极端点） */
+const ADJ = {
+  rheostat:{key:'k',min:0,max:1,step:0.005,smin:0.002,label:'滑片位置'},
+  rheostat4:{key:'k',min:0,max:1,step:0.005,smin:0.002,label:'滑片位置'},
+  pot:     {key:'k',min:0,max:1,step:0.005,smin:0.002,label:'滑片位置'},
+  ldr:     {key:'light',min:0,max:100,step:1,smin:0,label:'光照强度'},
+  ntc:     {key:'T',min:-20,max:120,step:1,smin:-20,label:'环境温度'}
+};
+
+function rr(x){ x=+x; return (isFinite(x)&&x>1e-3)?x:1e-3; }
+
+/* 元件当前阻值 —— 界面显示、曲线横轴、求解器三处共用这一个函数 */
+function compR(c){
+  switch(c.type){
+    case 'rheostat': case 'rheostat4': case 'pot': return rr((+c.Rmax)*Math.min(1,Math.max(0,+c.k)));
+    case 'ldr':{ const d=rr(c.Rdark), l=rr(c.Rlight);
+      return rr(d*Math.pow(l/d,Math.min(1,Math.max(0,+c.light/100)))); }
+    case 'ntc':{ const T=Math.min(300,Math.max(-60,+c.T))+273.15;
+      return rr((+c.R25)*Math.exp((+c.B)*(1/T-1/298.15))); }
+    case 'resistor': case 'lamp': case 'buzzer': return rr(c.R);
+    case 'relay': return rr(c.Rcoil);
+  }
+  return NaN;
+}
+/* 由目标阻值反推可调参数（在曲线上拖动时用） */
+function setByR(c,r){
+  if(!(r>0)) return;
+  switch(c.type){
+    case 'rheostat': case 'rheostat4': case 'pot': c.k=Math.min(1,Math.max(0,r/(+c.Rmax))); break;
+    case 'ldr':{ const d=rr(c.Rdark), l=rr(c.Rlight), lg=Math.log(l/d);
+      c.light = Math.abs(lg)<1e-9 ? 0 : Math.min(100,Math.max(0,Math.log(r/d)/lg*100)); break; }
+    case 'ntc':{ const T=1/(Math.log(r/(+c.R25))/(+c.B)+1/298.15)-273.15; c.T=Math.min(120,Math.max(-20,T)); break; }
+  }
+}
+
+/* 把「元件 + 导线」翻译成节点与支路（改进节点法 MNA）
+   每个引脚、每个连接点各是一个独立节点，导线是一条 1mΩ 的支路 —— 这样才能算出每段导线里的电流；
+   所有 GND 符号共用同一个接地节点；另外用并查集把被导线连在一起的节点归为「等电位组」，用于着色和标注电位。 */
+function buildNet(comps, wires, points){
+  const gndIds=new Set(comps.filter(c=>c.type==='gnd').map(c=>c.id));
+  const nodeIdx=new Map(); let nNodes=0;
+  if(gndIds.size) nodeIdx.set('__GND__',nNodes++);
+  const keyOf=r=> (r.t==='term'&&gndIds.has(r.c)) ? '__GND__' : (r.t==='term' ? 'c'+r.c+'#'+r.i : 'p'+r.p);
+  const nodeOf=r=>{ const k=keyOf(r); let n=nodeIdx.get(k); if(n===undefined){ n=nNodes++; nodeIdx.set(k,n); } return n; };
+  for(const c of comps) for(let i=0;i<COMP_DEFS[c.type].terms.length;i++) nodeOf({t:'term',c:c.id,i});
+  for(const p of points) nodeOf({t:'pt',p:p.id});
+  const refNode=r=>{ const n=nodeIdx.get(keyOf(r)); return n===undefined?-1:n; };
+
+  const par=[]; for(let i=0;i<nNodes;i++) par.push(i);
+  const find=i=>{ while(par[i]!==i){ par[i]=par[par[i]]; i=par[i]; } return i; };
+  for(const w of wires){ const a=find(nodeOf(w.a)), b=find(nodeOf(w.b)); if(a!==b) par[a]=b; }
+  /* 四接线柱滑动变阻器：C、D 是同一根铜杆的两端，算同一个等电位组 */
+  for(const c of comps) if(c.type==='rheostat4'){ const a=find(nodeOf({t:'term',c:c.id,i:2})), b=find(nodeOf({t:'term',c:c.id,i:3})); if(a!==b) par[a]=b; }
+  const gmap=new Map(), groupOf=new Array(nNodes), groupRep=[];
+  for(let i=0;i<nNodes;i++){ const r=find(i); let g=gmap.get(r);
+    if(g===undefined){ g=groupRep.length; gmap.set(r,g); groupRep.push(i); } groupOf[i]=g; }
+  const nGroups=groupRep.length;
+
+  let ground;
+  if(gndIds.size) ground=0;
+  else { const src=comps.find(c=>c.type==='source'); if(src) ground=refNode({t:'term',c:src.id,i:1}); }
+  if(ground===undefined) return {error:'电路里没有电源：请添加「直流电源」，或者用「电源正极 +V」和「接地 GND」供电。'};
+  const groundGroup=groupOf[ground];
+  const ui=n=> n===ground?-1:(n<ground?n:n-1);
+
+  const elems=[], paths=[], wireEls=new Map();
+  let srcRow=0, hasCap=false, hasNonlin=false;
+  for(const c of comps){
+    const T=i=>refNode({t:'term',c:c.id,i});
+    const push=(el,t1,t2,pick)=>{ el.owner=c.id; elems.push(el); paths.push({comp:c.id,t1,t2,el,pick:pick||'I'}); };
+    switch(c.type){
+      case 'source': push({kind:'v',n1:T(0),n2:T(1),V:+c.V,row:srcRow++},0,1); break;
+      case 'vcc':    push({kind:'v',n1:T(0),n2:ground,V:+c.V,row:srcRow++},0,0); break;
+      case 'gnd': break;
+      case 'resistor': case 'lamp': case 'buzzer':
+        push({kind:'r',n1:T(0),n2:T(1),g:1/compR(c)},0,1); break;
+      case 'rheostat': push({kind:'r',n1:T(0),n2:T(1),g:1/compR(c)},0,1); break;
+      case 'rheostat4':{
+        /* 四接线柱滑动变阻器：A、B 是电阻丝两端；C、D 是上面铜杆的两端，铜杆在滑片处和电阻丝接触（只有一个接触点）。
+           滑片把电阻丝分成 k·R（A 到滑片）和 (1-k)·R（滑片到 B）；C、D 之间是铜杆，电阻几乎为 0。
+           所以「一上一下」（A 或 B 接 C 或 D）才能变阻；接 A、B 是定值 Rmax；接 C、D 几乎为 0。 */
+        const tot=rr(c.Rmax), k=Math.min(1,Math.max(0,+c.k));
+        push({kind:'r',n1:T(0),n2:T(2),g:1/rr(tot*k)},0,2);
+        push({kind:'r',n1:T(1),n2:T(2),g:1/rr(tot*(1-k))},1,2);
+        push({kind:'r',n1:T(2),n2:T(3),g:1/RW},2,3); break;
+      }
+      case 'pot':{
+        const tot=rr(c.Rmax), k=Math.min(1,Math.max(0,+c.k));
+        push({kind:'r',n1:T(0),n2:T(1),g:1/rr(tot*k)},0,1);
+        push({kind:'r',n1:T(1),n2:T(2),g:1/rr(tot*(1-k))},1,2); break;
+      }
+      case 'ldr': case 'ntc': push({kind:'r',n1:T(0),n2:T(1),g:1/compR(c)},0,1); break;
+      case 'switch': push({kind:'r',n1:T(0),n2:T(1),g:c.closed?1/RW:1e-12},0,1); break;
+      case 'cap': hasCap=true; push({kind:'c',n1:T(0),n2:T(1),C:Math.max(1e-9,(+c.C||0)*1e-6)},0,1); break;
+      case 'diode': hasNonlin=true; push({kind:'d',n1:T(0),n2:T(1),Is:IS,nf:1,vPrev:0},0,1); break;
+      case 'led':   hasNonlin=true; push({kind:'d',n1:T(0),n2:T(1),Is:LED_IS,nf:LED_NF,vPrev:0},0,1); break;
+      case 'npn': case 'pnp':{
+        hasNonlin=true;
+        const pnp=c.type==='pnp';
+        const el={kind:'bjt',pnp:pnp,nc:T(pnp?2:0),nb:T(1),ne:T(pnp?0:2),beta:Math.max(1,+c.beta||100),vbePrev:0,vbcPrev:0};
+        el.owner=c.id; elems.push(el);
+        /* PNP 的引脚顺序是 E、B、C：内部器件的「集电极端」接 C、「发射极端」接 E；
+           结电压取反、电流取反即可复用 NPN 模型（雅可比矩阵不变，只有电流项变号）。 */
+        /* 三根引线各一条支路，便于测量每个电极的实际电流。
+           发射极开路时电流只走「基极 → 集电极」，发射极支路必须保持为零。 */
+        const lead=(t,pick)=>paths.push({comp:c.id,t1:t,t2:t,el,pick,lead:true});
+        lead(pnp?2:0,'Ic'); lead(1,'Ib'); lead(pnp?0:2,'Ie'); break;
+      }
+      case 'relay':{
+        const Ith=Math.max(1e-4,(+c.Ith||30)*1e-3);
+        /* 回差：吸合后要降到释放电流（吸合电流的 60%）以下才断开，避免线圈电流在阈值附近时来回跳变 */
+        const el={kind:'relay',nc1:T(0),nc2:T(1),ns1:T(2),ns2:T(3),Rcoil:rr(c.Rcoil),Ith,Irel:Ith*RELAY_RELEASE_RATIO,state:false};
+        push(el,0,1,'Icoil'); paths.push({comp:c.id,t1:2,t2:3,el,pick:'Icontact'}); break;
+      }
+      case 'voltmeter': push({kind:'r',n1:T(0),n2:T(1),g:1e-12},0,1); break;
+      case 'ammeter':   push({kind:'r',n1:T(0),n2:T(1),g:1/RW},0,1); break;
+    }
+  }
+  for(const w of wires){
+    const el={kind:'r',n1:refNode(w.a),n2:refNode(w.b),g:1/RW,wire:w.id};
+    elems.push(el); wireEls.set(w.id,el);
+  }
+  const names=[]; let k=0;
+  for(let g=0;g<nGroups;g++){ names[g]= (g===groundGroup)?'0':(k<26?String.fromCharCode(65+k):'A'+(k-25)); if(g!==groundGroup) k++; }
+  const sig = comps.map(c=>c.type+c.id).join(',')+'|'+wires.map(w=>keyOf(w.a)+'>'+keyOf(w.b)).join(',')+'|'+points.length;
+  return {error:null,sig,nNodes,ground,groundGroup,ui,refNode,groupOf,groupRep,nGroups,names,elems,paths,wireEls,nSrc:srcRow,hasCap,hasNonlin};
+}
+
+function pnjlim(vnew,vold,vt,vcrit){
+  if(vnew>vcrit && Math.abs(vnew-vold)>2*vt){
+    if(vold>0){ const arg=1+(vnew-vold)/vt; return arg>0 ? vold+vt*Math.log(arg) : vcrit; }
+    return vt*Math.log(vnew/vt);
+  }
+  return vnew;
+}
+
+/* 三极管工作状态。
+   不能只看结电压：发射极开路时两个 PN 结都可能被正向偏置，但发射极里并没有电流，
+   这时电流只走「基极 → 集电极」，管子相当于一只二极管，不能叫饱和。
+   所以先看三个电极里实际有没有电流，再看两个结的偏置。 */
+const BJT_OFF=1e-7;     /* 低于 100 nA 视为没有电流（与导线配色阈值一致） */
+const RELAY_RELEASE_RATIO=0.6;   /* 继电器释放电流 = 吸合电流 × 0.6（真实继电器吸合电流大于释放电流） */
+const BJT_ON=0.4;       /* 结电压超过 0.4 V 视为正偏 */
+const BJT_VCE_SAT=0.3;  /* |Uce| 小于 0.3 V 也算饱和 */
+function bjtRegion(e){
+  const Ic=Math.abs(e.Ic), Ib=Math.abs(e.Ib), Ie=Math.abs(e.Ie);
+  const IMAX=Math.max(Ic,Ib,Ie);
+  if(IMAX<BJT_OFF) return '截止';
+  if(Ie<0.02*IMAX) return '集电结导通';     /* 发射极没有电流：只经集电结 */
+  if(Ic<0.02*IMAX) return '发射结导通';     /* 集电极没有电流：只经发射结 */
+  if(e.Vbe<BJT_ON && e.Vbc>=BJT_ON) return '倒置';   /* 集电结正偏、发射结反偏 */
+  if(e.Vbc>=BJT_ON || Math.abs(e.Vce)<BJT_VCE_SAT) return '饱和';
+  return '放大';
+}
+
+function linSolve(A,b,x,n){
+  for(let c=0;c<n;c++){
+    let piv=c, mx=Math.abs(A[c*n+c]);
+    for(let r=c+1;r<n;r++){ const val=Math.abs(A[r*n+c]); if(val>mx){mx=val;piv=r;} }
+    if(!(mx>1e-18)) return false;
+    if(piv!==c){
+      for(let k=0;k<n;k++){ const t=A[c*n+k]; A[c*n+k]=A[piv*n+k]; A[piv*n+k]=t; }
+      const t=b[c]; b[c]=b[piv]; b[piv]=t;
+    }
+    const d=A[c*n+c];
+    for(let r=c+1;r<n;r++){
+      const f=A[r*n+c]/d; if(f===0) continue;
+      for(let k=c;k<n;k++) A[r*n+k]-=f*A[c*n+k];
+      b[r]-=f*b[c];
+    }
+  }
+  for(let r=n-1;r>=0;r--){
+    let s=b[r]; for(let k=r+1;k<n;k++) s-=A[r*n+k]*x[k];
+    x[r]=s/A[r*n+r];
+  }
+  return true;
+}
+
+/* 求解：牛顿迭代。steady=true 求直流稳态（电容断路），否则做一步后向欧拉瞬态。
+   继电器的触点状态由线圈电流决定，状态变化时在外层循环里重算。 */
+function simulate(net,opt){
+  opt=opt||{};
+  const steady=opt.steady!==false, dt=opt.dt||1e-3, prev=opt.prev||null;
+  const nU=(net.nNodes-1)+net.nSrc, nNodeU=net.nNodes-1;
+  const vn=new Float64Array(net.nNodes);
+  const A=new Float64Array(nU*nU), F=new Float64Array(nU), d=new Float64Array(nU), rhs=new Float64Array(nU);
+  const vcritBJT=VT*Math.log(VT/(Math.SQRT2*IS));
+  const warm=!!(opt.init && opt.init.length===nU);
+  let v=new Float64Array(nU), ok=false, it=0, relayChatter=false;
+
+  const stampG=(n1,n2,g,extra)=>{
+    const i1=net.ui(n1), i2=net.ui(n2);
+    const v1=i1<0?0:v[i1], v2=i2<0?0:v[i2];
+    const cur=g*(v1-v2)-(extra||0);
+    if(i1>=0){ F[i1]+=cur; A[i1*nU+i1]+=g; if(i2>=0) A[i1*nU+i2]-=g; }
+    if(i2>=0){ F[i2]-=cur; A[i2*nU+i2]+=g; if(i1>=0) A[i2*nU+i1]-=g; }
+  };
+
+  /* 第一次用上一次的解做初值（快）；不收敛就从零开始冷启动重试一次 */
+  for(let attempt=0; attempt<2 && !ok; attempt++){
+    v=new Float64Array(nU);
+    if(attempt===0 && warm) v.set(opt.init);
+    if(attempt===1 || !warm)
+      for(const e of net.elems){ if(e.kind==='bjt'){ e.vbePrev=0; e.vbcPrev=0; } else if(e.kind==='d'){ e.vPrev=0; } }
+    for(let outer=0; outer<6; outer++){
+    let limited=false, conv=false;
+    for(it=0; it<400; it++){
+      A.fill(0); F.fill(0); limited=false;
+      for(const e of net.elems){
+        if(e.kind==='r'){ e.gEff=e.g; stampG(e.n1,e.n2,e.g); }
+        else if(e.kind==='c'){
+          if(steady) continue;
+          const g=Math.min(e.C/dt,1e6); e.gEff=g;
+          /* 上一步的电容电压：优先用上一步的解；电路刚被改动时用 capU 里记住的电压（按元件编号对应），没有就按 0（未充电） */
+          const up=prev?(prev[e.n1]-prev[e.n2]):((opt.capU&&opt.capU.has(e.owner))?opt.capU.get(e.owner):0);
+          e.uPrev=up;
+          stampG(e.n1,e.n2,g, g*up);
+        }
+        else if(e.kind==='v'){
+          const i1=net.ui(e.n1), i2=net.ui(e.n2), r=nNodeU+e.row;
+          const v1=i1<0?0:v[i1], v2=i2<0?0:v[i2];
+          F[r]+=(v1-v2)-e.V;
+          if(i1>=0){ A[r*nU+i1]+=1; A[i1*nU+r]+=1; F[i1]+=v[r]; }
+          if(i2>=0){ A[r*nU+i2]-=1; A[i2*nU+r]-=1; F[i2]-=v[r]; }
+        }
+        else if(e.kind==='d'){
+          const i1=net.ui(e.n1), i2=net.ui(e.n2);
+          const v1=i1<0?0:v[i1], v2=i2<0?0:v[i2];
+          let vd=v1-v2;
+          const nvt=VT*e.nf, vc=nvt*Math.log(nvt/(Math.SQRT2*e.Is));
+          const nl=pnjlim(vd,e.vPrev,nvt,vc); if(nl!==vd) limited=true;
+          vd=nl; e.vPrev=vd;
+          const ex=Math.exp(Math.min(vd/nvt,60));
+          const I=e.Is*(ex-1), g=e.Is/nvt*ex;
+          if(i1>=0){ F[i1]+=I; A[i1*nU+i1]+=g; if(i2>=0) A[i1*nU+i2]-=g; }
+          if(i2>=0){ F[i2]-=I; A[i2*nU+i2]+=g; if(i1>=0) A[i2*nU+i1]-=g; }
+          e.Id=I;
+        }
+        else if(e.kind==='bjt'){
+          const ic=net.ui(e.nc), ib=net.ui(e.nb), ie=net.ui(e.ne);
+          const vc=ic<0?0:v[ic], vb=ib<0?0:v[ib], ve=ie<0?0:v[ie];
+          const sgn=e.pnp?-1:1;
+          let vbe=sgn*(vb-ve), vbc=sgn*(vb-vc);
+          const nbe=pnjlim(vbe,e.vbePrev,VT,vcritBJT), nbc=pnjlim(vbc,e.vbcPrev,VT,vcritBJT);
+          if(nbe!==vbe||nbc!==vbc) limited=true;
+          vbe=nbe; vbc=nbc; e.vbePrev=vbe; e.vbcPrev=vbc;
+          const ef=Math.exp(Math.min(vbe/VT,60)), er=Math.exp(Math.min(vbc/VT,60));
+          const aF=e.beta/(e.beta+1), aR=0.5;                 /* 共基电流放大系数 */
+          const IF=IS*(ef-1), IR=IS*(er-1);                  /* 发射结、集电结二极管电流 */
+          const Ic=sgn*(aF*IF-IR);                           /* Ebers-Moll 注入形式；PNP 电流取反 */
+          const Ib=sgn*((1-aF)*IF+(1-aR)*IR);
+          const dIc_be=aF*IS/VT*ef, dIc_bc=-IS/VT*er;
+          const dIb_be=(1-aF)*IS/VT*ef, dIb_bc=(1-aR)*IS/VT*er;
+          const add=(r,c,val)=>{ if(r>=0&&c>=0) A[r*nU+c]+=val; };
+          const addF=(r,val)=>{ if(r>=0) F[r]+=val; };
+          addF(ic,Ic); add(ic,ib,dIc_be+dIc_bc); add(ic,ie,-dIc_be); add(ic,ic,-dIc_bc);
+          addF(ib,Ib); add(ib,ib,dIb_be+dIb_bc); add(ib,ie,-dIb_be); add(ib,ic,-dIb_bc);
+          addF(ie,-(Ic+Ib)); add(ie,ib,-(dIc_be+dIc_bc+dIb_be+dIb_bc)); add(ie,ie,dIc_be+dIb_be); add(ie,ic,dIc_bc+dIb_bc);
+          e.Ic=Ic; e.Ib=Ib;
+        }
+        else if(e.kind==='relay'){
+          stampG(e.nc1,e.nc2,1/e.Rcoil);
+          stampG(e.ns1,e.ns2, e.state?1/RW:1e-12);
+        }
+      }
+      for(let i=0;i<nNodeU;i++){ F[i]+=GMIN*v[i]; A[i*nU+i]+=GMIN; }
+      for(let i=0;i<nU;i++) rhs[i]=-F[i];
+      if(!linSolve(A,rhs,d,nU)) return {ok:false,err:'电路无解（矩阵奇异），请检查是否缺少回路或电源被短路。'};
+      let mxV=0, mxI=0;
+      for(let i=0;i<nNodeU;i++){ const a=Math.abs(d[i]); if(a>mxV) mxV=a; }
+      for(let i=nNodeU;i<nU;i++){ const a=Math.abs(d[i])/Math.max(1,Math.abs(v[i]+d[i])); if(a>mxI) mxI=a; }
+      /* 只在含非线性元件时限制电压步长；线性电路直接走完整牛顿步 */
+      const scale=(net.hasNonlin && mxV>0.6) ? 0.6/mxV : 1;
+      for(let i=0;i<nU;i++) v[i]+=d[i]*scale;
+      if(mxV<1e-8 && mxI<1e-9 && !limited && scale===1){ conv=true; break; }
+    }
+    if(!conv){ relayChatter=false; break; }
+    for(let n=0;n<net.nNodes;n++){ const i=net.ui(n); vn[n]= i<0?0:v[i]; }
+    let changed=false;
+    for(const e of net.elems){
+      if(e.kind!=='relay') continue;
+      const I=Math.abs(vn[e.nc1]-vn[e.nc2])/e.Rcoil;
+      const st=e.state ? I>=e.Irel : I>=e.Ith;      /* 回差：已吸合时按释放电流判断，未吸合时按吸合电流判断 */
+      if(st!==e.state){ e.state=st; changed=true; }
+    }
+    relayChatter=changed;
+    if(!changed){ ok=true; break; }
+    }
+  }
+
+  for(let n=0;n<net.nNodes;n++){ const i=net.ui(n); vn[n]= i<0?0:v[i]; }
+  for(const e of net.elems){
+    if(e.kind==='r') e.I=e.gEff*(vn[e.n1]-vn[e.n2]);
+    else if(e.kind==='c'){
+      if(steady) e.I=0;
+      else { const p=(e.uPrev!==undefined)?e.uPrev:(prev?(prev[e.n1]-prev[e.n2]):0); e.I=e.gEff*((vn[e.n1]-vn[e.n2])-p); }
+    }
+    else if(e.kind==='v') e.I=v[nNodeU+e.row];
+    else if(e.kind==='d') e.I=e.Id;
+    else if(e.kind==='relay'){
+      e.Icoil=(vn[e.nc1]-vn[e.nc2])/e.Rcoil;
+      e.Icontact=e.state?(vn[e.ns1]-vn[e.ns2])/RW:0;
+    }
+    else if(e.kind==='bjt'){
+      const sg=e.pnp?-1:1;
+      e.Vbe=sg*(vn[e.nb]-vn[e.ne]);      /* 发射结电压，正偏为正（NPN 就是 Ube，PNP 是 Ueb） */
+      e.Vbc=sg*(vn[e.nb]-vn[e.nc]);      /* 集电结电压，正偏为正 */
+      e.Vce=vn[e.nc]-vn[e.ne];           /* 集电极对发射极 */
+      e.Ie=-(e.Ic+e.Ib);                 /* 流入发射极的电流（负号 = 流出） */
+      e.region=bjtRegion(e);
+    }
+  }
+  const err=ok?null:(relayChatter
+    ? '继电器在吸合和释放之间来回跳变：线圈电流正好卡在吸合电流附近，请调整限流电阻或吸合电流。'
+    : '电路求解不收敛：请检查电源是否被短接、是否有悬空的导线，或把可调元件调到更合理的范围。');
+  return {ok:ok,err:err,v:v,vn:vn,iters:it};
+}
+</script>
+
+<script id="ui">
+/* ======================= 界面与交互 ======================= */
+'use strict';
+const GRID=20;
+const NODE_COLORS=['#e11d48','#2563eb','#059669','#d97706','#7c3aed','#0891b2','#db2777','#65a30d','#ea580c','#4f46e5'];
+const INK='#0f172a';
+const $ = id=>document.getElementById(id);
+const cv=$('cv'), ctx=cv.getContext('2d');
+const snap = v=>Math.round(v/GRID)*GRID;
+
+const S={
+  comps:[], wires:[], points:[], nextId:1,
+  tool:'select', currentColors:true, flowOn:true, flowPhases:{}, flowSpeedGain:1, flowColorGain:1, showV:true, showI:true,
+  probes:[], sel:null, wiring:null, drag:null,
+  multi:{comps:[],points:[],wires:[]}, node:null,   /* 框选的多选集合；node = 单独选中的节点 */
+  labelOff:{}, labelAuto:{}, labelAutoSig:'', labelRects:[],   /* 标签：手动拖动的偏移 / 自动避让的偏移 / 上一帧的标签矩形 */
+  labelOn:true, labelComps:true, labelScale:1, labelHidden:{},   /* 标签：总开关 / 元件名称与状态 / 大小倍率 / 被单独隐藏的标签 */
+  pan:{x:0,y:0}, zoom:1, userView:false, mouse:{x:0,y:0}, hist:[], redoHist:[], clock:0,
+  chartOpen:!(typeof window.innerHeight==='number'&&window.innerHeight<800),   /* 屏幕矮（1366×768 这类）时默认收起曲线 */
+  net:null, res:null, err:null, dirty:true, needSolve:true, sig:'',
+  simVn:null, simInit:null, simT:0, transientOn:true, transientActive:false, slowmo:false, settled:false, steadyVn:null, capU:null, nameMemo:null,
+  chartTarget:null, chartData:null, chartSig:''
+};
+let W=0,H=0,DPR=1,lastTs=0,lastUI=0,lastChart=0;
+
+/* ---------- 几何 ---------- */
+function rotPt(lx,ly,rot){ const a=rot*Math.PI/2; const c=Math.round(Math.cos(a)), s=Math.round(Math.sin(a)); return [lx*c-ly*s, lx*s+ly*c]; }
+function compById(id){ return S.comps.find(c=>c.id===id); }
+function pointById(id){ return S.points.find(p=>p.id===id); }
+/* 元件朝向 = 先在本地坐标里左右镜像（mx=1 时本地 x 取反），再旋转 rot×90°。
+   rot（4 种）× mx（2 种）覆盖全部 8 种朝向；镜像只改画法，引脚编号不变，所以电路含义不变。 */
+/* 元件大小倍率：默认 1，可用「放大元件 / 缩小元件」按钮或 + / − 键调整 */
+const COMP_SIZE_MIN=0.5, COMP_SIZE_MAX=2.5, COMP_SIZE_STEP=0.1;
+function compSize(c){ const k=Number(c&&c.sz); return (isFinite(k)&&k>0)?Math.min(COMP_SIZE_MAX,Math.max(COMP_SIZE_MIN,k)):1; }
+function termPos(c,i){ const p=TERM_POS[c.type][i], k=compSize(c); const r=rotPt(c.mx?-p[0]:p[0],p[1],c.rot||0); return {x:c.x+r[0]*k,y:c.y+r[1]*k}; }
+function refPos(r){ if(r.t==='term'){ const c=compById(r.c); return c?termPos(c,r.i):{x:0,y:0}; } const p=pointById(r.p); return p?{x:p.x,y:p.y}:{x:0,y:0}; }
+function refEq(a,b){ return a.t===b.t && (a.t==='term' ? (a.c===b.c&&a.i===b.i) : a.p===b.p); }
+function toWorld(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left-S.pan.x)/S.zoom, y:(e.clientY-r.top-S.pan.y)/S.zoom}; }
+function groupColor(g){ if(!S.net||g==null||g<0) return '#94a3b8'; return g===S.net.groundGroup ? '#64748b' : NODE_COLORS[g%NODE_COLORS.length]; }
+function refGroup(r){ if(!S.net) return -1; const n=S.net.refNode(r); return n<0?-1:S.net.groupOf[n]; }
+function groupV(g){ return (S.net&&S.res)?S.res.vn[S.net.groupRep[g]]:0; }
+function compEl(c){ if(!S.net) return null; const p=S.net.paths.find(p=>p.comp===c.id); return p?p.el:null; }
+
+/* ---------- 格式化 ---------- */
+/* 读数与箭头 / 配色用同一个阈值：低于 100 nA 一律显示「< 0.1 μA」，不再把漏电流当成真实电流显示出来 */
+function fmtV(x){ if(!isFinite(x)) return '—'; const a=Math.abs(x)<5e-4?0:x; return a.toFixed(2)+' V'; }
+function fmtI(x){ if(!isFinite(x)) return '—'; const a=Math.abs(x);
+  if(a<CURRENT_MIN) return '< 0.1 μA';
+  if(a<1e-6) return (x*1e9).toFixed(0)+' nA';
+  if(a<1e-3) return (x*1e6).toFixed(1)+' μA';
+  if(a<1) return (x*1e3).toFixed(2)+' mA';
+  if(a<1e3) return x.toFixed(a>=100?1:2)+' A';
+  return (x/1e3).toFixed(2)+' kA'; }
+const trimNum=s=>s.replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');
+function fmtR(x){ if(!isFinite(x)) return '—'; if(x<0.005) return '0 Ω';
+  if(x>=1e6) return trimNum((x/1e6).toFixed(2))+' MΩ';
+  if(x>=1e3) return trimNum((x/1e3).toFixed(2))+' kΩ';
+  if(x>=100) return trimNum(x.toFixed(1))+' Ω';
+  return x.toFixed(2)+' Ω'; }
+function fmtP(x){ if(!isFinite(x)) return '—'; const a=Math.abs(x);
+  if(a<1e-9) return '≈0 W';
+  if(a<1e-6) return (x*1e9).toFixed(1)+' nW'; if(a<1e-3) return (x*1e6).toFixed(1)+' μW'; if(a<1) return (x*1e3).toFixed(2)+' mW';
+  if(a<1e3) return x.toFixed(a>=100?1:2)+' W'; return (x/1e3).toFixed(2)+' kW'; }
+/* 电流方向按屏幕位置说人话：sign>0 表示电流从 0 号引脚流向 1 号引脚 */
+function dirText(c,sign){
+  const a=termPos(c,0), b=termPos(c,1);
+  const from=sign>=0?a:b, to=sign>=0?b:a;
+  const dx=to.x-from.x, dy=to.y-from.y;
+  if(Math.abs(dx)>=Math.abs(dy)) return dx>=0?'从左向右':'从右向左';
+  return dy>=0?'从上向下':'从下向上';
+}
+const SHORT_CURRENT=50;   /* 电源电流超过 50 A：一定是短接或电阻过小 */
+function circuitWarn(){
+  const net=S.net,res=S.res; if(!net||!res) return null;
+  let mx=0;
+  for(const e of net.elems) if(e.kind==='v'){ const I=Math.abs(e.I||0); if(I>mx) mx=I; }
+  return mx>=SHORT_CURRENT ? '⚠ 电源被短接或电阻过小：电流 '+fmtI(mx)+'，只受导线 1 mΩ 电阻限制，实际电路会烧坏电源。' : null;
+}
+
+/* ---------- 历史（撤销） ---------- */
+function snapshot(){ return JSON.stringify({c:S.comps,w:S.wires,p:S.points,pr:S.probes,n:S.nextId}); }
+function applySnap(o){
+  S.comps=o.c; S.wires=o.w; S.points=o.p; S.probes=o.pr; S.nextId=o.n;
+  S.sel=null; S.wiring=null; multiClear(); labelsReset(); markDirty(true); renderProbes(); }
+function pushHist(){ S.hist.push(snapshot()); if(S.hist.length>80) S.hist.shift(); S.redoHist=[]; }   /* 有了新改动，重做栈作废 */
+function undo(){ if(!S.hist.length) return; S.redoHist.push(snapshot()); applySnap(JSON.parse(S.hist.pop())); }
+function redo(){ if(!S.redoHist.length) return; S.hist.push(snapshot()); applySnap(JSON.parse(S.redoHist.pop())); }
+function markDirty(panel){ S.dirty=true; S.needSolve=true; if(panel) renderProp(); }
+
+/* ---------- 命中检测 ---------- */
+const BBOX={
+  source:[-40,-30,40,28], vcc:[-18,-16,18,22], gnd:[-18,-22,18,16],
+  resistor:[-40,-18,40,18], rheostat:[-40,-38,40,18], rheostat4:[-40,-52,40,18], pot:[-40,-62,40,18],
+  ldr:[-40,-38,40,18], ntc:[-40,-26,40,26], switch:[-40,-24,40,12],
+  lamp:[-40,-30,40,30], buzzer:[-40,-32,40,32],
+  diode:[-40,-22,40,22], led:[-40,-38,40,22],
+  npn:[-40,-44,44,44], pnp:[-40,-44,44,44], cap:[-40,-28,40,28], relay:[-52,-52,52,52],
+  voltmeter:[-40,-28,40,28], ammeter:[-40,-28,40,28]
+};
+function hitTest(p){
+  const rt=13/S.zoom, rw=8/S.zoom;
+  for(const c of S.comps){ const n=COMP_DEFS[c.type].terms.length;
+    for(let i=0;i<n;i++){ const t=termPos(c,i); if(Math.hypot(t.x-p.x,t.y-p.y)<rt) return {kind:'term',c,i}; } }
+  for(const pt of S.points){ if(Math.hypot(pt.x-p.x,pt.y-p.y)<rt) return {kind:'point',p:pt}; }
+  for(let k=S.comps.length-1;k>=0;k--){ const c=S.comps[k]; const b=BBOX[c.type];
+    const a=-(c.rot||0)*Math.PI/2; const dx=p.x-c.x, dy=p.y-c.y;
+    let lx=dx*Math.cos(a)-dy*Math.sin(a), ly=dx*Math.sin(a)+dy*Math.cos(a);
+    if(c.mx) lx=-lx;                       /* 逆变换：先反镜像，再反旋转，最后除以大小倍率 */
+    const ks=compSize(c); lx/=ks; ly/=ks;
+    if(lx>=b[0]&&lx<=b[2]&&ly>=b[1]&&ly<=b[3]) return {kind:'comp',c}; }
+  for(const w of S.wires){ const a=refPos(w.a), b=refPos(w.b);
+    const L=Math.hypot(b.x-a.x,b.y-a.y); if(L<1) continue;
+    const t=Math.max(0,Math.min(1,((p.x-a.x)*(b.x-a.x)+(p.y-a.y)*(b.y-a.y))/(L*L)));
+    if(Math.hypot(a.x+(b.x-a.x)*t-p.x, a.y+(b.y-a.y)*t-p.y)<rw) return {kind:'wire',w}; }
+  return null;
+}
+function hitRef(h){ return h.kind==='term'?{t:'term',c:h.c.id,i:h.i}:{t:'pt',p:h.p.id}; }
+/* 新元件放在哪：从画布中心开始，一圈一圈往外找不压住已有元件的空位（不再全部堆在中心） */
+function boxOf(type,x,y){
+  const b=BBOX[type], t=TERM_POS[type]; let x0=b[0],x1=b[2],y0=b[1],y1=b[3];
+  for(const p of t){ x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); y0=Math.min(y0,p[1]); y1=Math.max(y1,p[1]); }
+  return {x0:x+x0,y0:y+y0,x1:x+x1,y1:y+y1};
+}
+function freeSpot(type){
+  const cx=snap((W/2-S.pan.x)/S.zoom), cy=snap((H/2-S.pan.y)/S.zoom);
+  const boxes=S.comps.map(compBox), step=40;
+  for(let r=0;r<=14;r++)
+    for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){
+      if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue;      /* 每一圈只看最外一层 */
+      const x=cx+dx*step, y=cy+dy*step, nb=boxOf(type,x,y);
+      if(boxes.every(b=>nb.x0>b.x1+10||nb.x1<b.x0-10||nb.y0>b.y1+10||nb.y1<b.y0-10)) return {x:x,y:y};
+    }
+  return {x:cx,y:cy};
+}
+
+/* ---------- 元件增删 ---------- */
+/* 编号按「前缀」统计，并且保证整张图上不重名：
+   NPN 和 PNP 都是 V、滑动变阻器和电位器都是 RP、电压表和三极管都是 V —— 只按类型计数会出现两个「V1」「RP1」。 */
+function nextName(prefix,used){
+  const set=used||new Set(S.comps.map(c=>c.name));
+  let n=1; while(set.has(prefix+n)) n++;
+  return prefix+n;
+}
+function addComp(type,x,y,rot,props){
+  const d=COMP_DEFS[type];
+  const c=Object.assign({id:S.nextId++,type:type,x:snap(x),y:snap(y),rot:rot||0,mx:0,sz:1,name:nextName(d.prefix)},d.def,props||{});
+  S.comps.push(c); return c;
+}
+function addWire(a,b){
+  if(refEq(a,b)) return null;
+  const dup=S.wires.some(w=>(refEq(w.a,a)&&refEq(w.b,b))||(refEq(w.a,b)&&refEq(w.b,a)));
+  if(dup) return null;
+  const w={id:S.nextId++,a:a,b:b}; S.wires.push(w); return w;
+}
+function addPoint(x,y){ const p={id:S.nextId++,x:snap(x),y:snap(y)}; S.points.push(p); return p; }
+function delSel(){ if(!S.sel) return; pushHist();
+  if(S.sel.kind==='comp'){ const id=S.sel.id; S.comps=S.comps.filter(c=>c.id!==id);
+    S.wires=S.wires.filter(w=>!(w.a.t==='term'&&w.a.c===id)&&!(w.b.t==='term'&&w.b.c===id)); }
+  else if(S.sel.kind==='wire'){ S.wires=S.wires.filter(w=>w.id!==S.sel.id); S.probes=S.probes.filter(p=>p.wire!==S.sel.id); }
+  else if(S.sel.kind==='point'){ const id=S.sel.id; S.points=S.points.filter(p=>p.id!==id);
+    S.wires=S.wires.filter(w=>!(w.a.t==='pt'&&w.a.p===id)&&!(w.b.t==='pt'&&w.b.p===id));
+    S.probes=S.probes.filter(p=>!(p.ref&&p.ref.t==='pt'&&p.ref.p===id)); }
+  S.sel=null; markDirty(true); renderProbes(); }
+
+/* ---------- 框选 / 批量 ---------- */
+/* 元件在世界坐标里的包围盒（符号外框 + 全部引脚），旋转后照样成立 */
+function compBox(c){
+  const b=BBOX[c.type], k=compSize(c); let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  const add=(lx,ly)=>{ const r=rotPt((c.mx?-lx:lx)*k,ly*k,c.rot||0);
+    x0=Math.min(x0,c.x+r[0]); y0=Math.min(y0,c.y+r[1]); x1=Math.max(x1,c.x+r[0]); y1=Math.max(y1,c.y+r[1]); };
+  add(b[0],b[1]); add(b[2],b[1]); add(b[2],b[3]); add(b[0],b[3]);
+  for(const q of TERM_POS[c.type]) add(q[0],q[1]);
+  return {x0,y0,x1,y1};
+}
+/* 线段是否与矩形相交（Liang–Barsky 裁剪） */
+function segRectHit(ax,ay,bx,by,r){
+  const dx=bx-ax, dy=by-ay; let t0=0,t1=1;
+  const P=[-dx,dx,-dy,dy], Q=[ax-r.x0, r.x1-ax, ay-r.y0, r.y1-ay];
+  for(let i=0;i<4;i++){
+    if(P[i]===0){ if(Q[i]<0) return false; continue; }
+    const t=Q[i]/P[i];
+    if(P[i]<0){ if(t>t1) return false; if(t>t0) t0=t; }
+    else { if(t<t0) return false; if(t<t1) t1=t; }
+  }
+  return true;
+}
+function multiCount(){ return S.multi.comps.length+S.multi.points.length+S.multi.wires.length; }
+function multiHas(kind,id){ return S.multi[kind].indexOf(id)>=0; }
+function multiClear(){ S.multi={comps:[],points:[],wires:[]}; S.node=null; }
+/* 把矩形框里的元件 / 连接点 / 导线收进多选集合（相交即选中） */
+function boxSelect(r,keep){
+  if(!keep) multiClear();
+  for(const c of S.comps){ const b=compBox(c);
+    if(b.x0<=r.x1&&b.x1>=r.x0&&b.y0<=r.y1&&b.y1>=r.y0&&!multiHas('comps',c.id)) S.multi.comps.push(c.id); }
+  for(const p of S.points)
+    if(p.x>=r.x0&&p.x<=r.x1&&p.y>=r.y0&&p.y<=r.y1&&!multiHas('points',p.id)) S.multi.points.push(p.id);
+  for(const w of S.wires){ const a=refPos(w.a), b=refPos(w.b);
+    if(segRectHit(a.x,a.y,b.x,b.y,r)&&!multiHas('wires',w.id)) S.multi.wires.push(w.id); }
+  S.node=null; S.sel=null;
+}
+/* 批量删除：删掉选中的元件、连接点、导线，以及挂在被删元件 / 连接点上的导线 */
+function multiDelete(){
+  if(!multiCount()) return 0;
+  pushHist();
+  const cs=new Set(S.multi.comps), ps=new Set(S.multi.points), ws=new Set(S.multi.wires);
+  const n=cs.size+ps.size+ws.size;
+  S.comps=S.comps.filter(c=>!cs.has(c.id));
+  S.points=S.points.filter(p=>!ps.has(p.id));
+  S.wires=S.wires.filter(w=>!ws.has(w.id)
+    &&!(w.a.t==='term'&&cs.has(w.a.c))&&!(w.b.t==='term'&&cs.has(w.b.c))
+    &&!(w.a.t==='pt'&&ps.has(w.a.p))&&!(w.b.t==='pt'&&ps.has(w.b.p)));
+  const wids=new Set(S.wires.map(w=>w.id));
+  S.probes=S.probes.filter(p=>{
+    if(p.wire!=null) return wids.has(p.wire);
+    return p.ref.t==='term' ? !cs.has(p.ref.c) : !ps.has(p.ref.p);
+  });
+  multiClear(); S.sel=null; markDirty(true); renderProbes();
+  return n;
+}
+/* 连在某个节点（引脚 / 连接点）上的导线 */
+function nodeWires(ref){ return S.wires.filter(w=>refEq(w.a,ref)||refEq(w.b,ref)); }
+function nodeDeleteWires(ref){
+  const ws=nodeWires(ref); if(!ws.length) return 0;
+  pushHist();
+  const ids=new Set(ws.map(w=>w.id));
+  S.wires=S.wires.filter(w=>!ids.has(w.id));
+  S.probes=S.probes.filter(p=>!(p.wire!=null&&ids.has(p.wire)));
+  markDirty(true); renderProbes();
+  return ws.length;
+}
+function nodeDeletePoint(ref){
+  if(ref.t!=='pt') return false;
+  pushHist();
+  S.points=S.points.filter(p=>p.id!==ref.p);
+  S.wires=S.wires.filter(w=>!(w.a.t==='pt'&&w.a.p===ref.p)&&!(w.b.t==='pt'&&w.b.p===ref.p));
+  S.probes=S.probes.filter(p=>!(p.ref&&refEq(p.ref,ref)));
+  S.node=null; markDirty(true); renderProbes();
+  return true;
+}
+
+/* ---------- 仿真步进 ---------- */
+function stepSim(dt){
+  if(S.dirty){
+    S.dirty=false;
+    const net=buildNet(S.comps,S.wires,S.points);
+    if(net.error){ S.net=null; S.res=null; S.err=net.error; S.sig=''; return; }
+    S.err=null;
+    if(net.sig!==S.sig){
+      /* 拓扑变了：按元件编号保留每个电容原来的电压，其余瞬态状态清零。
+         整份换电路（载入预设 / 模板 / 新建 / 清空）时 S.simVn 已经是 null，这里就等于全部清零。 */
+      const keep=new Map();
+      if(S.net&&S.simVn) for(const e of S.net.elems) if(e.kind==='c') keep.set(e.owner, S.simVn[e.n1]-S.simVn[e.n2]);
+      S.sig=net.sig; S.simVn=null; S.simInit=null; S.simT=0; S.capU=keep.size?keep:null;
+    }
+    S.net=net; applyStableNames(net); S.needSolve=true;
+    S.steadyVn=null;
+    if(net.hasCap){ const st=simulate(net,{steady:true}); if(st.ok) S.steadyVn=st.vn; }
+  }
+  const net=S.net; if(!net) return;
+  const transient=net.hasCap && S.transientOn;
+  S.transientActive=transient;
+  if(!transient){
+    S.slowmo=false; S.settled=false;
+    if(S.needSolve){
+      const res=simulate(net,{steady:true,init:S.simInit});
+      S.res=res.ok?res:null; S.simInit=res.ok?res.v:null; S.needSolve=false;
+      S.err=res.ok?null:res.err;
+    }
+  } else if(dt>0){
+    /* 电容已经充放电完毕（电流≈0、电压与稳态一致）时不用再算，省掉每帧几十次求解 */
+    if(!S.needSolve && S.res && S.steadyVn && S.simVn){
+      let settled=true;
+      for(const e of net.elems){
+        if(e.kind!=='c') continue;
+        const dv=Math.abs((S.steadyVn[e.n1]-S.steadyVn[e.n2])-(S.simVn[e.n1]-S.simVn[e.n2]));
+        if(!(Math.abs(Number(e.I)||0)<1e-9 && dv<1e-6)){ settled=false; break; }
+      }
+      if(settled){ S.slowmo=false; S.settled=true; return; }
+    }
+    S.settled=false;
+    let tau=Infinity;
+    for(const e of net.elems){
+      if(e.kind!=='c'||!S.steadyVn) continue;
+      const I=Math.abs(Number(e.I)||0); if(I<1e-9) continue;
+      const dv=Math.abs((S.steadyVn[e.n1]-S.steadyVn[e.n2])-(S.simVn?(S.simVn[e.n1]-S.simVn[e.n2]):0));
+      if(dv<1e-4) continue;
+      tau=Math.min(tau, dv*e.C/I);
+    }
+    const h=Math.max(2e-5, Math.min(0.0025, tau/40));
+    const nSub=Math.max(1,Math.min(60,Math.ceil(dt/h))), hh=dt/nSub;
+    S.slowmo = dt/h>60;
+    let res=null;
+    for(let i=0;i<nSub;i++){
+      res=simulate(net,{steady:false,dt:hh,prev:S.simVn,init:S.simInit,capU:S.capU});
+      if(!res.ok){ S.err=res.err; break; }
+      S.simVn=res.vn; S.simInit=res.v; S.simT+=hh; S.capU=null;
+    }
+    if(res){ S.res=res.ok?res:null; S.needSolve=false; S.err=res.ok?null:res.err; }
+  }
+}
+
+/* ---------- 测量 ---------- */
+/* 三极管工作状态：画布上的短标签、颜色、右侧面板里的说明 */
+const REGION_TXT={ '截止':'截止区', '放大':'放大区', '饱和':'饱和区', '倒置':'倒置区',
+                   '集电结导通':'仅集电结导通', '发射结导通':'仅发射结导通' };
+const REGION_COL={ '截止':'#64748b', '放大':'#1d4ed8', '饱和':'#c2410c', '倒置':'#7c3aed',
+                   '集电结导通':'#0f766e', '发射结导通':'#0f766e' };
+const REGION_NOTE={
+  '截止':'三个电极里都没有电流，两个 PN 结都没有导通。',
+  '放大':'发射结正偏、集电结反偏，Ic ≈ β·Ib，集电极电流由基极电流控制。',
+  '饱和':'两个 PN 结都正偏，Ic 明显小于 β·Ib，这时管子相当于一个闭合的开关。',
+  '倒置':'集电结正偏、发射结反偏，集电极和发射极的分工对调了（管子接反了）。',
+  '集电结导通':'发射极里没有电流，电流只在基极和集电极之间流过——集电结相当于一只二极管，不是饱和。',
+  '发射结导通':'集电极里没有电流，电流只在基极和发射极之间流过——发射结相当于一只二极管。'
+};
+function compMeas(c){
+  const net=S.net,res=S.res; if(!net||!res) return [];
+  const out=[];
+  if(c.type==='gnd') return [['节点电位','0.00 V（参考点）']];
+  const e=compEl(c); if(!e) return out;
+  const U=e.n1!==undefined?res.vn[e.n1]-res.vn[e.n2]:NaN;
+  switch(c.type){
+    case 'source': case 'vcc': out.push(['输出电流',fmtI(-e.I)],['电流方向',e.I<0?'从正极流出（对外供电）':'从正极流入（被充电）'],['输出功率',fmtP(-e.I*c.V)]); break;
+    case 'npn': case 'pnp':{
+      const pnp=c.type==='pnp';
+      out.push(['工作状态',REGION_TXT[e.region]||e.region],
+               ['说明',REGION_NOTE[e.region]||'',true],
+               [pnp?'发射结电压 Ueb':'发射结电压 Ube',fmtV(e.Vbe)],
+               [pnp?'集电结电压 Ucb':'集电结电压 Ubc',fmtV(e.Vbc)],
+               ['Uce',fmtV(e.Vce)],
+               ['Ib',fmtI(Math.abs(e.Ib))],['Ic',fmtI(Math.abs(e.Ic))],['Ie',fmtI(Math.abs(e.Ie))]);
+      break; }
+    case 'pot':{
+      const ps=net.paths.filter(p=>p.comp===c.id);
+      /* 端点叫什么，按它们在屏幕上的实际位置定：旋转或镜像之后「左端」可能跑到右边或上面 */
+      const t0=termPos(c,0), t2=termPos(c,2);
+      const horiz=Math.abs(t0.x-t2.x)>=Math.abs(t0.y-t2.y);
+      const first=horiz?(t0.x<=t2.x?'左端':'右端'):(t0.y<=t2.y?'上端':'下端');
+      const second=horiz?(t0.x<=t2.x?'右端':'左端'):(t0.y<=t2.y?'下端':'上端');
+      ps.forEach((p,i)=>out.push([i?('(滑片→'+second+') 电流'):('('+first+'→滑片) 电流'),fmtI(p.el.I)]));
+      out.push([first+'电位',fmtV(res.vn[net.refNode({t:'term',c:c.id,i:0})])],
+               ['滑片电位',fmtV(res.vn[net.refNode({t:'term',c:c.id,i:1})])],
+               [second+'电位',fmtV(res.vn[net.refNode({t:'term',c:c.id,i:2})])]); break;
+    }
+    case 'relay': out.push(['线圈电流',fmtI(e.Icoil)],['触点状态',e.state?'吸合（接通）':'释放（断开）'],['触点电流',fmtI(e.Icontact)]); break;
+    case 'rheostat4':{
+      const tot=rr(c.Rmax), k=Math.min(1,Math.max(0,+c.k));
+      out.push(['滑片位置',Math.round(k*100)+'%'],
+               ['A–滑片 电阻',fmtR(tot*k)],['滑片–B 电阻',fmtR(tot*(1-k))],
+               ['接法','一上一下：接 A（或 B）和 C（或 D）才能变阻；接 A、B 是定值 '+fmtR(tot)+'；接 C、D 几乎为 0',true]);
+      break; }
+    case 'voltmeter': out.push(['读数',fmtV(U)]); break;
+    case 'ammeter': out.push(['读数',fmtI(e.I)]);
+      if(Math.abs(e.I)>=CURRENT_MIN) out.push(['电流方向',dirText(c,e.I)]);
+      break;
+    default:{
+      out.push(['两端电压 U',fmtV(U)],['通过电流 I',fmtI(e.I)]);
+      if(Math.abs(e.I)>=CURRENT_MIN) out.push(['电流方向',dirText(c,e.I)]);
+      if(c.type==='cap') out.push(['电荷 Q',(Math.abs(U)*e.C*1e6).toFixed(1)+' μC']);
+      else if(c.type==='switch') out.push(['状态',c.closed?'闭合（通路）':'断开（断路）']);
+      else if(c.type==='ldr'||c.type==='ntc') out.push(['当前阻值',fmtR(compR(c))]);
+      else if(c.type==='diode'||c.type==='led'){
+        const vd=res.vn[e.n1]-res.vn[e.n2];
+        out.push(['导通状态',e.I>1e-5?'正向导通':(vd>=0?'正向偏置（电流很小）':'反向截止')]);
+      }
+      else if(c.type==='buzzer') out.push(['是否发声',Math.abs(e.I)>1e-3?'是':'否']);
+      else if(c.type==='lamp'){
+        /* 亮度 = 实际功率 ÷ 额定功率（额定按 3 V 算）；超过 120% 提示会烧坏 */
+        const b=e?Math.abs(U*e.I)/(9/rr(c.R)):0;
+        out.push(['亮度',Math.round(b*100)+'%'+(b>1.2?'（超过额定电压 3 V，实际会烧坏）':'')]);
+      }
+      else out.push(['消耗功率 P',fmtP(Math.abs(U*e.I))]);
+    }
+  }
+  return out;
+}
+
+/* ---------- 绘制 ---------- */
+function resize(){
+  const r=$('cvWrap').getBoundingClientRect(); DPR=window.devicePixelRatio||1;
+  W=r.width; H=r.height; cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+  const rc=$('chartBox').getBoundingClientRect();
+  const ch=$('chart'); ch.width=Math.round(rc.width*DPR); ch.height=Math.round(rc.height*DPR);
+}
+function rrect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function arrowHead(g,x,y,ux,uy,size){
+  g.beginPath(); g.moveTo(x,y);
+  g.lineTo(x-ux*size-uy*size*0.45, y-uy*size+ux*size*0.45);
+  g.lineTo(x-ux*size+uy*size*0.45, y-uy*size-ux*size*0.45);
+  g.closePath(); g.fill();
+}
+/* 三极管发射结箭头（元件本地坐标）。
+   NPN：发射极在下方（引脚 2），箭头沿引线指向引脚（朝外）。
+   PNP：发射极在上方（引脚 0），箭头沿引线指向基区竖条（朝内）。
+   上引线的方向是 (ux,-uy)、下引线是 (ux,uy)，所以 PNP 指向基区是 (-ux,+uy) —— 早期写成 (-ux,-uy)，
+   箭头会和引线垂直，看起来就是「箭头歪了」。 */
+function bjtArrow(pnp){
+  const n=Math.hypot(44,30), ux=44/n, uy=30/n;
+  return pnp ? {x:18,y:-25,ux:-ux,uy:uy} : {x:18,y:25,ux:ux,uy:uy};
+}
+/* 在元件本地坐标（未旋转）里画符号；画布与左侧元件库图标共用 */
+function drawSym(g,c){
+  g.lineWidth=2.2; g.strokeStyle=INK; g.fillStyle='#fff'; g.lineCap='round'; g.lineJoin='round';
+  const lead=(x1,x2)=>{ g.beginPath(); g.moveTo(x1,0); g.lineTo(x2,0); g.stroke(); };
+  const rect=()=>{ g.fillRect(-34,-14,68,28); g.strokeRect(-34,-14,68,28); };
+  const el=compEl(c), I=el?Math.abs(Number(el.I)||0):0;
+  switch(c.type){
+    case 'source':
+      lead(-60,-12); lead(12,60);
+      g.beginPath(); g.moveTo(-12,-26); g.lineTo(-12,26); g.stroke();
+      g.lineWidth=5; g.beginPath(); g.moveTo(12,-13); g.lineTo(12,13); g.stroke();
+      /* 正负极标记：长划 = 正极（0 号引脚），短粗划 = 负极 */
+      g.lineWidth=1.6; g.fillStyle=INK; g.font='13px sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+      g.fillText('+',-24,-20); g.fillText('−',24,-20); break;
+    case 'vcc':
+      g.beginPath(); g.moveTo(0,20); g.lineTo(0,0); g.stroke();
+      g.lineWidth=3.6; g.beginPath(); g.moveTo(-15,0); g.lineTo(15,0); g.stroke();
+      g.lineWidth=1.6; g.fillStyle=INK; g.font='13px sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+      g.fillText('+',0,-9); break;
+    case 'gnd':
+      g.beginPath(); g.moveTo(0,-20); g.lineTo(0,0); g.stroke();
+      g.lineWidth=3; g.beginPath(); g.moveTo(-15,0); g.lineTo(15,0); g.moveTo(-10,6); g.lineTo(10,6); g.moveTo(-5,12); g.lineTo(5,12); g.stroke(); break;
+    case 'resistor': lead(-60,-34); lead(34,60); rect(); break;
+    case 'rheostat':{
+      lead(-60,-34); lead(34,60); rect();
+      /* 滑片跟着 k 移动：拖滑块时图上能看到「接入电路的电阻丝变长 / 变短」 */
+      const xw=-34+68*Math.min(1,Math.max(0,+c.k));
+      g.beginPath(); g.moveTo(xw,-36); g.lineTo(xw,-18); g.stroke();
+      g.fillStyle=INK; arrowHead(g,xw,-15,0,1,9); break; }
+    case 'rheostat4':{
+      lead(-60,-34); lead(34,60); rect();
+      const xw=-34+68*Math.min(1,Math.max(0,+c.k));
+      g.beginPath(); g.moveTo(-34,-40); g.lineTo(34,-40); g.stroke();          /* 上面的铜杆：C、D 两个接线柱 */
+      g.beginPath(); g.moveTo(xw,-40); g.lineTo(xw,-18); g.stroke();          /* 滑片 */
+      g.fillStyle=INK; arrowHead(g,xw,-15,0,1,9); break; }
+    case 'pot':{
+      lead(-60,-34); lead(34,60); rect();
+      const xw=-34+68*Math.min(1,Math.max(0,+c.k));
+      g.beginPath(); g.moveTo(0,-60); g.lineTo(xw,-18); g.stroke();
+      const L=Math.hypot(xw,42)||1; g.fillStyle=INK; arrowHead(g,xw,-15,xw/L,42/L,9); break; }
+    case 'ldr':
+      lead(-60,-34); lead(34,60); rect();
+      g.beginPath(); g.moveTo(-20,-34); g.lineTo(-9,-18); g.moveTo(4,-34); g.lineTo(15,-18); g.stroke();
+      g.fillStyle=INK;
+      { const L=Math.hypot(11,16); arrowHead(g,-9,-17,11/L,16/L,8); arrowHead(g,15,-17,11/L,16/L,8); } break;
+    case 'ntc':
+      lead(-60,-34); lead(34,60); rect();
+      g.beginPath(); g.moveTo(-22,24); g.lineTo(22,-24); g.stroke(); break;
+    case 'switch':
+      lead(-60,-26); lead(26,60);
+      g.fillStyle=INK; g.beginPath(); g.arc(-26,0,3.6,0,7); g.fill(); g.beginPath(); g.arc(26,0,3.6,0,7); g.fill();
+      g.lineWidth=3; g.beginPath(); g.moveTo(-26,0); g.lineTo(c.closed?26:24,c.closed?0:-20); g.stroke(); break;
+    case 'lamp':{
+      lead(-60,-26); lead(26,60);
+      /* 亮度按「实际功率 ÷ 额定功率」算（额定按 3 V），不再按电压硬卡 3 V */
+      const U=(S.net&&S.res&&el)?Math.abs(S.res.vn[el.n1]-S.res.vn[el.n2]):0;
+      const P=(S.net&&S.res&&el)?U*Math.abs(el.I||0):0, Pr=9/rr(c.R);
+      const b=P/Pr, br=Math.min(1,b);
+      g.fillStyle=br>0.02?'rgba(253,224,71,'+(0.25+0.75*br)+')':'#fff';
+      if(br>0.02){ g.shadowColor='rgba(250,204,21,.9)'; g.shadowBlur=18*br; }
+      g.beginPath(); g.arc(0,0,26,0,7); g.fill(); g.shadowBlur=0; g.stroke();
+      if(b>1.2){ g.save(); g.strokeStyle='#dc2626'; g.lineWidth=2.4; g.setLineDash([5,4]);
+        g.beginPath(); g.arc(0,0,31,0,7); g.stroke(); g.restore(); }      /* 超过额定电压：红色虚线圈提醒 */
+      g.beginPath(); g.moveTo(-18,-18); g.lineTo(18,18); g.moveTo(18,-18); g.lineTo(-18,18); g.stroke(); break; }
+    case 'buzzer':{
+      lead(-60,-24); lead(24,60);
+      g.beginPath(); g.arc(0,0,24,0,7); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-10,-9); g.lineTo(-10,9); g.lineTo(2,15); g.lineTo(2,-15); g.closePath(); g.stroke();
+      if(I>1e-3){ for(let i=0;i<3;i++){ const a=((S.clock*2.5+i*0.33)%1); g.globalAlpha=1-a;
+        g.beginPath(); g.arc(6,0,8+i*7,-0.9,0.9); g.stroke(); } g.globalAlpha=1; }
+      break; }
+    case 'diode': case 'led':{
+      lead(-60,-14); lead(14,60);
+      const br=c.type==='led'?Math.min(1,I/0.02):0;
+      if(br>0.02){ g.fillStyle='rgba(248,113,113,'+(0.35+0.65*br)+')'; g.shadowColor='rgba(248,113,113,.9)'; g.shadowBlur=16*br; }
+      g.beginPath(); g.moveTo(-14,-16); g.lineTo(-14,16); g.lineTo(14,0); g.closePath(); g.fill(); g.shadowBlur=0; g.stroke();
+      g.lineWidth=3; g.beginPath(); g.moveTo(14,-16); g.lineTo(14,16); g.stroke(); g.lineWidth=2.2;
+      if(c.type==='led'){
+        g.beginPath(); g.moveTo(-4,-20); g.lineTo(6,-34); g.moveTo(10,-20); g.lineTo(20,-34); g.stroke();
+        const L=Math.hypot(10,14); g.fillStyle=INK; arrowHead(g,6,-34,10/L,14/L,8); arrowHead(g,20,-34,10/L,14/L,8);
+      } break; }
+    case 'npn': case 'pnp':{
+      const pnp=c.type==='pnp';
+      g.beginPath(); g.arc(10,0,34,0,7); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-60,0); g.lineTo(-4,0); g.stroke();
+      g.lineWidth=3.4; g.beginPath(); g.moveTo(-4,-20); g.lineTo(-4,20); g.stroke(); g.lineWidth=2.2;
+      g.beginPath(); g.moveTo(-4,-10); g.lineTo(40,-40); g.lineTo(40,-60); g.stroke();
+      g.beginPath(); g.moveTo(-4,10); g.lineTo(40,40); g.lineTo(40,60); g.stroke();
+      const a=bjtArrow(pnp); g.fillStyle=INK; arrowHead(g,a.x,a.y,a.ux,a.uy,10);
+      break; }
+    case 'cap': lead(-60,-9); lead(9,60);
+      g.lineWidth=3; g.beginPath(); g.moveTo(-9,-24); g.lineTo(-9,24); g.moveTo(9,-24); g.lineTo(9,24); g.stroke(); break;
+    case 'relay':{
+      g.setLineDash([4,4]); g.lineWidth=1.2; g.strokeStyle='#94a3b8';
+      g.strokeRect(-50,-50,100,100); g.setLineDash([]); g.lineWidth=2.2; g.strokeStyle=INK;
+      g.beginPath(); g.moveTo(-60,-40); g.lineTo(-60,-22); g.moveTo(-60,22); g.lineTo(-60,40); g.stroke();
+      g.strokeRect(-70,-22,20,44);
+      g.beginPath(); g.moveTo(-60,-14); g.lineTo(-50,-14); g.moveTo(-60,14); g.lineTo(-50,14); g.stroke();
+      g.beginPath(); g.moveTo(60,-40); g.lineTo(30,-40); g.moveTo(60,40); g.lineTo(30,40); g.stroke();
+      g.fillStyle=INK; g.beginPath(); g.arc(30,-40,3.4,0,7); g.fill(); g.beginPath(); g.arc(30,40,3.4,0,7); g.fill();
+      g.lineWidth=3; g.beginPath(); g.moveTo(30,-40); g.lineTo(28,el&&el.state?40:24); g.stroke();
+      g.setLineDash([3,3]); g.lineWidth=1.2; g.strokeStyle='#94a3b8';
+      g.beginPath(); g.moveTo(-50,0); g.lineTo(24,0); g.stroke(); g.setLineDash([]); break; }
+    case 'voltmeter': case 'ammeter':{
+      lead(-60,-24); lead(24,60);
+      g.beginPath(); g.arc(0,0,24,0,7); g.fill(); g.stroke();
+      g.save(); g.rotate(-(c.rot||0)*Math.PI/2);
+      if(c.mx) g.scale(-1,1);                 /* 把镜像也抵消掉，表盘上的字不反 */
+      g.fillStyle=INK; g.font='bold 20px "Microsoft YaHei",sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+      g.fillText(c.type==='voltmeter'?'V':'A',0,1); g.restore(); break; }
+  }
+}
+function drawComp(c){
+  const k=compSize(c);
+  ctx.save(); ctx.translate(c.x,c.y); ctx.scale(k,k); if(c.mx) ctx.scale(-1,1); ctx.rotate((c.rot||0)*Math.PI/2);
+  drawSym(ctx,c); ctx.restore();
+  const picked=(S.sel&&S.sel.kind==='comp'&&S.sel.id===c.id)||multiHas('comps',c.id);
+  if(picked){
+    const b=BBOX[c.type], odd=(c.rot||0)%2===1;
+    const [ox,oy]=rotPt((c.mx?-1:1)*(b[0]+b[2])/2*k,(b[1]+b[3])/2*k,c.rot||0);
+    const hw=(odd?(b[3]-b[1]):(b[2]-b[0]))/2*k, hh=(odd?(b[2]-b[0]):(b[3]-b[1]))/2*k;
+    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle='#2563eb'; ctx.lineWidth=1.6/S.zoom;
+    rrect(ctx,c.x+ox-hw-6,c.y+oy-hh-6,hw*2+12,hh*2+12,8); ctx.stroke(); ctx.restore();
+  }
+}
+function drawGrid(){
+  const step=GRID*S.zoom; if(step<6) return;
+  ctx.save(); ctx.strokeStyle='#e8edf6'; ctx.lineWidth=1;
+  const ox=((S.pan.x%step)+step)%step, oy=((S.pan.y%step)+step)%step;
+  ctx.beginPath();
+  for(let x=ox;x<W;x+=step){ ctx.moveTo(x+.5,0); ctx.lineTo(x+.5,H); }
+  for(let y=oy;y<H;y+=step){ ctx.moveTo(0,y+.5); ctx.lineTo(W,y+.5); }
+  ctx.stroke(); ctx.restore();
+}
+/* 色相随电流大小对数变化，亮度与饱和度固定 —— 不用深浅表示电流。
+   100 nA 青蓝(h=205°) → 绿 → 黄 → 橙 → 1 A 红(h=0°)，不按当前电路归一化，同一电流在任何电路中都是同一色相。 */
+const CURRENT_MIN=1e-7, CURRENT_MAX=1, CURRENT_OFF_COLOR='#94a3b8';
+/* 颜色 / 箭头速度的映射下限：1 μA。比 1 μA 小的电流都显示成最青蓝、最慢（仍然画箭头）。
+   课本电路的电流大多在 mA 量级，映射下限从 100 nA 提到 1 μA 后，1 mA 和 10 mA 的颜色差得更开。 */
+const CURRENT_MAP_MIN=1e-6;
+const CURRENT_HUE_LOW=205, CURRENT_HUE_HIGH=0;
+const CURRENT_SAT=0.72, CURRENT_LIGHT=0.46;
+/* 手动调节的两个倍率：颜色变化快慢 / 箭头速度变化快慢。
+   对归一化对数电流做幂次映射 u = t^倍率：倍率 = 1 时就是默认对数映射；
+   倍率 > 1 时大电流一侧的差别被拉开（颜色、速度差别更明显），小电流一侧被压向青蓝/最慢；
+   倍率 < 1 时相反，小电流一侧的差别更明显。两端始终固定（100 nA 青蓝最慢、1 A 红色最快），
+   映射连续单调，不会因为封顶让不同电流变成同一色。 */
+const FLOW_GAIN_MIN=0.3, FLOW_GAIN_MAX=3;
+function currentLevel(a){
+  const i=Math.abs(Number(a)); if(!Number.isFinite(i)||i<CURRENT_MIN) return null;
+  const lo=Math.max(CURRENT_MIN,CURRENT_MAP_MIN);
+  const t=(Math.log10(Math.min(i,CURRENT_MAX))-Math.log10(lo))/(Math.log10(CURRENT_MAX)-Math.log10(lo));
+  return Math.min(1,Math.max(0,t));
+}
+function flowLevel(a,gain){
+  const t=currentLevel(a); if(t===null) return null;
+  return Math.min(1,Math.max(0,Math.pow(t,gain)));
+}
+function currentHue(a){
+  const u=flowLevel(a,S.flowColorGain); if(u===null) return null;
+  return CURRENT_HUE_LOW+(CURRENT_HUE_HIGH-CURRENT_HUE_LOW)*u;
+}
+function hslToRgb(h,s,l){
+  const c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h/60)%2-1)), m=l-c/2;
+  let r=0,g=0,b=0;
+  if(h<60){ r=c; g=x; } else if(h<120){ r=x; g=c; } else if(h<180){ g=c; b=x; }
+  else if(h<240){ g=x; b=c; } else if(h<300){ r=x; b=c; } else { r=c; b=x; }
+  return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];
+}
+function currentRGB(a){
+  const h=currentHue(a); if(h===null) return null;
+  return hslToRgb(h,CURRENT_SAT,CURRENT_LIGHT);
+}
+function currentColor(a){
+  const rgb=currentRGB(a); return rgb?'rgb('+rgb.join(',')+')':CURRENT_OFF_COLOR;
+}
+function wireCurrentColor(w){
+  if(S.currentColors&&S.net&&S.res&&S.res.ok){
+    const e=S.net.wireEls.get(w.id); return currentColor(e?e.I:NaN);
+  }
+  return groupColor(refGroup(w.a));
+}
+function renderCurrentLegend(){
+  const lo=Math.max(CURRENT_MIN,CURRENT_MAP_MIN), stops=[];
+  for(let i=0;i<=12;i++){ const t=i/12; const a=Math.pow(10,Math.log10(lo)+(Math.log10(CURRENT_MAX)-Math.log10(lo))*t);
+    stops.push(currentColor(a)+' '+(t*100).toFixed(0)+'%'); }
+  let h='<div class="hint">电流越大，颜色按 蓝→青→绿→黄→橙→红 变化（亮度固定，不靠深浅）；箭头也越快。'
+    +'电流每增大 10 倍，颜色和箭头速度的变化量相同；同一电流始终同色。</div>';
+  h+='<div class="current-ramp" style="background:linear-gradient(90deg,'+stops.join(',')+')"></div>';
+  h+='<div class="current-ramp-labels"><span>1 μA</span><span>1 A</span></div>';
+  h+='<div class="hint" style="margin-top:4px">例如下面这三个电流分别是这个颜色：</div>';
+  h+='<div class="current-ramp-labels" style="margin-top:3px">'
+    +[1e-6,1e-4,1e-2].map(a=>'<span style="color:'+currentColor(a)+'">'+fmtI(a)+'</span>').join('')+'</div>';
+  h+='<div class="hint" style="margin-top:4px">当前倍率：颜色 ×'+S.flowColorGain.toFixed(1)+'，箭头速度 ×'+S.flowSpeedGain.toFixed(1)+'。箭头越快表示电流越大。</div>';
+  h+='<div class="current-off"><span class="sw" style="background:'+CURRENT_OFF_COLOR+'"></span><span>灰色：&lt; 100 nA</span></div>';
+  h+='<div class="hint" style="margin-top:6px">只给外部导线上色，元器件内部不显示电流。</div>';
+  $('currentLegend').innerHTML=h;
+}
+function drawWires(){
+  for(const w of S.wires){
+    const a=refPos(w.a), b=refPos(w.b); if(Math.hypot(b.x-a.x,b.y-a.y)<1) continue;
+    const picked=(S.sel&&S.sel.kind==='wire'&&S.sel.id===w.id)||multiHas('wires',w.id);
+    ctx.strokeStyle=wireCurrentColor(w); ctx.lineWidth=picked?7:4.5;
+    ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+  }
+  if(S.wiring){
+    const a=refPos(S.wiring.ref), m=S.mouse;
+    ctx.save(); ctx.strokeStyle='#94a3b8'; ctx.lineWidth=2/S.zoom; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(m.x,m.y); ctx.stroke(); ctx.restore();
+  }
+}
+function drawNodes(){
+  const nodeSel=r=>S.node&&refEq(S.node,r);
+  for(const pt of S.points){
+    ctx.fillStyle=groupColor(refGroup({t:'pt',p:pt.id})); ctx.beginPath(); ctx.arc(pt.x,pt.y,5.5,0,7); ctx.fill();
+    if((S.sel&&S.sel.kind==='point'&&S.sel.id===pt.id)||multiHas('points',pt.id)||nodeSel({t:'pt',p:pt.id})){
+      ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.stroke(); } }
+  for(const c of S.comps){ const n=COMP_DEFS[c.type].terms.length;
+    for(let i=0;i<n;i++){ const t=termPos(c,i);
+      ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(t.x,t.y,6,0,7); ctx.fill();
+      ctx.strokeStyle=groupColor(refGroup({t:'term',c:c.id,i})); ctx.lineWidth=2.6; ctx.stroke();
+      if(nodeSel({t:'term',c:c.id,i})){ ctx.strokeStyle='#2563eb'; ctx.lineWidth=3.2; ctx.beginPath(); ctx.arc(t.x,t.y,9.5,0,7); ctx.stroke(); } } }
+}
+/* 流动箭头：速度随电流大小变化（对数映射），每根导线各自累计相位；缩放后速度按屏幕像素计不变。
+   电流正负决定移动和箭头朝向；箭头颜色与导线一样随电流色相变化（不用深浅表示大小）。 */
+const FLOW_SPEED_MIN=12, FLOW_SPEED_MAX=140, FLOW_SPACING=48;
+function flowSpeed(a){
+  const u=flowLevel(a,S.flowSpeedGain); if(u===null) return 0;
+  return FLOW_SPEED_MIN*Math.pow(FLOW_SPEED_MAX/FLOW_SPEED_MIN,u);
+}
+function flowArrowColor(a){
+  return S.currentColors?currentColor(a):INK;
+}
+function flowArrowPoints(w){
+  if(!S.flowOn||!S.net||!S.res||!S.res.ok) return [];
+  const e=S.net.wireEls.get(w.id); if(!e||!(Math.abs(e.I)>=CURRENT_MIN)) return [];
+  let a=refPos(w.a), b=refPos(w.b);
+  if(e.I<0){ const t=a; a=b; b=t; }
+  const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy); if(len<1) return [];
+  const ux=dx/len, uy=dy/len, L=len*S.zoom, pts=[];
+  const put=(s,still)=>{ const d=s/S.zoom; pts.push({x:a.x+ux*d,y:a.y+uy*d,ux,uy,static:!!still}); };
+  if(L<28){ put(L/2,true); return pts; }
+  const margin=8, off=((S.flowPhases[w.id]||0)+w.id*13)%FLOW_SPACING;
+  for(let s=margin+off;s<L-margin;s+=FLOW_SPACING) put(s,false);
+  if(!pts.length) put(L/2,true);             // 短导线在相位跨边界时也保留一个静止箭头
+  return pts;
+}
+function drawFlowArrows(dt){
+  if(!S.flowOn||!S.net||!S.res||!S.res.ok) return;
+  const step=Math.max(0,dt), live={};
+  for(const w of S.wires){
+    const e=S.net.wireEls.get(w.id); if(!e) continue;
+    const sp=flowSpeed(e.I); if(!(sp>0)) continue;
+    live[w.id]=1;
+    S.flowPhases[w.id]=((S.flowPhases[w.id]||0)+sp*step)%FLOW_SPACING;
+  }
+  for(const k in S.flowPhases) if(!live[k]) delete S.flowPhases[k];
+  const size=6.5/S.zoom;
+  ctx.save(); ctx.strokeStyle='rgba(255,255,255,.95)';
+  ctx.lineWidth=1.4/S.zoom; ctx.lineJoin='round';
+  for(const w of S.wires){
+    const e=S.net.wireEls.get(w.id); if(!e) continue;
+    ctx.fillStyle=flowArrowColor(e.I);
+    for(const p of flowArrowPoints(w)){
+      const x=p.x,y=p.y,ux=p.ux,uy=p.uy;
+      ctx.beginPath();
+      ctx.moveTo(x+ux*size,y+uy*size);
+      ctx.lineTo(x-ux*size*.75-uy*size*.65,y-uy*size*.75+ux*size*.65);
+      ctx.lineTo(x-ux*size*.35,y-uy*size*.35);
+      ctx.lineTo(x-ux*size*.75+uy*size*.65,y-uy*size*.75-ux*size*.65);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+/* 框选时拖出来的矩形 */
+function drawBand(){
+  const d=S.drag; if(!d||d.kind!=='band') return;
+  const x=Math.min(d.x0,d.x1), y=Math.min(d.y0,d.y1), w=Math.abs(d.x1-d.x0), h=Math.abs(d.y1-d.y0);
+  ctx.save(); ctx.fillStyle='rgba(37,99,235,.10)'; ctx.strokeStyle='#2563eb'; ctx.lineWidth=1.4/S.zoom;
+  ctx.setLineDash([5,4]); ctx.fillRect(x,y,w,h); ctx.strokeRect(x,y,w,h); ctx.restore();
+}
+function compLabel(c){
+  const e=compEl(c), res=S.res;
+  const U=(e&&e.n1!==undefined&&res)?res.vn[e.n1]-res.vn[e.n2]:NaN;
+  switch(c.type){
+    case 'source': return c.name+' '+c.V+' V';
+    case 'vcc': return '+'+c.V+' V';
+    case 'gnd': return 'GND';
+    case 'pot': return c.name+' '+fmtR(+c.Rmax);
+    case 'rheostat4': return c.name+' '+fmtR(+c.Rmax)+' 滑片'+Math.round(c.k*100)+'%';
+    case 'switch': return c.name+(c.closed?' 闭合':' 断开');
+    case 'lamp': return c.name+' '+fmtR(+c.R);
+    case 'buzzer': return c.name+' '+fmtR(+c.R)+(e&&Math.abs(e.I)>1e-3?' 鸣响':'');
+    case 'diode': case 'led': return c.name+' '+fmtV(U);
+    case 'npn': case 'pnp': return c.name+' β='+c.beta;
+    case 'cap': return c.name+' '+(+c.C)+' μF';
+    case 'relay': return c.name+(e&&e.state?' 吸合':' 释放');
+    case 'voltmeter': return c.name+' '+fmtV(U);
+    case 'ammeter': return c.name+' '+fmtI(e?e.I:NaN);
+    default: return c.name+' '+fmtR(compR(c));
+  }
+}
+/* ---------- 统一标签：电位 / 电流 / 元件名称都用「小箭头 + 白色标签」指向目标，并且可以拖动 ---------- */
+const LABEL_FONT_SIZE=12, LABEL_H=20, LABEL_PAD=6, LABEL_GAP_X=14, LABEL_GAP_Y=12;
+const LABEL_SCALE_MIN=0.6, LABEL_SCALE_MAX=2, LABEL_SCALE_STEP=0.1;
+function labelFont(k){ return (LABEL_FONT_SIZE*k).toFixed(1)+'px "Microsoft YaHei",sans-serif'; }
+/* 标签在屏幕上的大小随缩放「缓变」：画布缩小时标签不会缩到看不清，放大时也不会大得离谱 */
+function labelK(){ return S.labelScale/Math.pow(Math.max(0.2,S.zoom),0.7); }
+/* 标签显示规则：总开关关掉就全不画；被右键单独隐藏的标签不画；「元件名称与状态」关掉时不画名称和状态标签 */
+function labelVisible(L){
+  if(!S.labelOn||S.labelHidden[L.key]) return false;
+  if(!S.labelComps&&(L.kind==='comp'||L.kind==='region')) return false;
+  return true;
+}
+function setLabelScale(v){
+  const n=parseFloat(v); if(!isFinite(n)) return;
+  S.labelScale=Math.round(Math.min(LABEL_SCALE_MAX,Math.max(LABEL_SCALE_MIN,n))*100)/100;
+  S.labelAutoSig='';                                   /* 大小变了，自动排版要重算 */
+  const el=$('labelSizeVal'); if(el) el.textContent=Math.round(S.labelScale*100)+'%';
+}
+function hideLabel(key){ S.labelHidden[key]=true; S.labelAutoSig=''; updateHiddenBtn(); }
+function labelsShowAll(){ S.labelHidden={}; S.labelAutoSig=''; updateHiddenBtn(); }
+function updateHiddenBtn(){
+  const b=$('btnLabelShow'); if(!b) return;
+  const n=Object.keys(S.labelHidden).length;
+  b.textContent=n?('恢复被隐藏的标签（'+n+' 个）'):'没有被隐藏的标签';
+  b.disabled=!n;
+}
+const LABEL_DIRS=[[1,-1],[1,1],[-1,-1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]];
+function refKey(r){ return r.t==='term' ? 'c'+r.c+'#'+r.i : 'p'+r.p; }
+/* 线段 (cx,cy)→(tx,ty) 与矩形 r 的进入点 / 离开点参数 t（0~1）；不相交返回 null */
+function rayRect(cx,cy,tx,ty,r,enter){
+  const dx=tx-cx, dy=ty-cy; let t0=0, t1=1;
+  const P=[-dx,dx,-dy,dy], Q=[cx-r.x0, r.x1-cx, cy-r.y0, r.y1-cy];
+  for(let i=0;i<4;i++){
+    if(P[i]===0){ if(Q[i]<0) return null; continue; }
+    const t=Q[i]/P[i];
+    if(P[i]<0){ if(t>t1) return null; if(t>t0) t0=t; }
+    else { if(t<t0) return null; if(t<t1) t1=t; }
+  }
+  return enter?t0:t1;
+}
+/* 收集当前要画的标签：ax/ay = 箭头指向的目标（节点、导线中点或元件中心），box = 元件包围盒（箭头停在盒边） */
+function labelList(){
+  const out=[], net=S.net, res=S.res;
+  for(const c of S.comps){
+    const b=compBox(c), t=compLabel(c);
+    if(t) out.push({key:'c'+c.id, kind:'comp', text:t, ax:c.x, ay:c.y, box:b, stroke:INK, fg:INK});
+    if((c.type==='npn'||c.type==='pnp')&&net&&res){
+      const e=compEl(c);
+      if(e){ const col=REGION_COL[e.region]||'#1d4ed8';
+        out.push({key:'r'+c.id, kind:'region', text:REGION_TXT[e.region]||e.region, ax:c.x, ay:c.y, box:b, stroke:col, fg:col}); }
+    }
+  }
+  if(net&&res){
+    if(S.showV) for(let g=0;g<net.nGroups;g++){
+      if(!net.names[g]) continue;                 /* 悬空的引脚不标注电位 */
+      const p=groupPos(g); if(!p) continue;
+      const col=groupColor(g);
+      /* 标签文字统一用深色，节点颜色只用一个彩色小圆点表示：
+         这样「红色的电流导线」和「某个节点的标签」不会混在一起（两套颜色含义不同） */
+      out.push({key:p.key, kind:'v', text:net.names[g]+'点 '+fmtV(groupV(g)), ax:p.x, ay:p.y, stroke:INK, fg:INK, dot:col});
+    }
+    if(S.showI) for(const w of S.wires){
+      const e=net.wireEls.get(w.id); if(!e||Math.abs(e.I)<1e-7) continue;
+      const a=refPos(w.a), b=refPos(w.b);
+      out.push({key:'i:w'+w.id, kind:'i', text:'I = '+fmtI(e.I), ax:(a.x+b.x)/2, ay:(a.y+b.y)/2, stroke:INK, fg:INK});
+    }
+    for(const p of S.probes){
+      if(p.wire!=null){ const w=S.wires.find(x=>x.id===p.wire); if(!w) continue;
+        const e=net.wireEls.get(w.id), a=refPos(w.a), b=refPos(w.b);
+        out.push({key:'q:w'+p.wire, kind:'i', text:'电流 '+fmtI(e?e.I:0), ax:(a.x+b.x)/2, ay:(a.y+b.y)/2, stroke:INK, fg:INK});
+      } else {
+        const pos=refPos(p.ref), n=net.refNode(p.ref);
+        out.push({key:'q:'+refKey(p.ref), kind:'v', text:'电位 '+fmtV(n<0?0:res.vn[n]), ax:pos.x, ay:pos.y, stroke:INK, fg:INK});
+      }
+    }
+  }
+  return out.filter(labelVisible);
+}
+/* 排版：手动拖过的标签用记住的偏移；其余标签在 8 个方向里挑一个不压住别的标签、元件、导线和引脚的位置。
+   自动结果按「标签集合 + 电路拓扑」缓存，元件移动时标签跟着走、不会乱跳。 */
+function layoutLabels(list){
+  const k=labelK();
+  if(S.labelKLast===undefined||Math.abs(S.labelKLast-k)>1e-6){ S.labelKLast=k; S.labelAutoSig=''; }   /* 大小变了，自动排版要重算 */
+  ctx.font=labelFont(k);
+  for(const L of list){ L.w=ctx.measureText(L.text).width+LABEL_PAD*2*k+(L.dot?12*k:0); L.h=LABEL_H*k; }
+  const sig=list.map(L=>L.key).join(',')+'|'+(S.sig||'');
+  if(sig!==S.labelAutoSig){ S.labelAutoSig=sig; S.labelAuto={}; }
+  const placed=[];
+  for(const L of list){ const o=S.labelOff[L.key]; if(!o) continue; L.x=L.ax+o.dx; L.y=L.ay+o.dy; placed.push(L); }
+  const boxes=S.comps.map(compBox);
+  const segs=S.wires.map(w=>{ const a=refPos(w.a), b=refPos(w.b); return [a.x,a.y,b.x,b.y]; });
+  const dots=[]; for(const c of S.comps) for(let i=0;i<COMP_DEFS[c.type].terms.length;i++) dots.push(termPos(c,i));
+  for(const p of S.points) dots.push(p);
+  for(const L of list){
+    if(S.labelOff[L.key]) continue;
+    const cached=S.labelAuto[L.key];
+    if(cached){ L.x=L.ax+cached.dx; L.y=L.ay+cached.dy; placed.push(L); continue; }
+    const hw=L.box?(L.box.x1-L.box.x0)/2:0, hh=L.box?(L.box.y1-L.box.y0)/2:0;
+    let bx=L.ax, by=L.ay, bestPen=Infinity;
+    for(const d of LABEL_DIRS){
+      let x=L.ax-L.w/2, y=L.ay-L.h/2;
+      if(d[0]>0) x=L.ax+hw+LABEL_GAP_X*k; else if(d[0]<0) x=L.ax-hw-LABEL_GAP_X*k-L.w;
+      if(d[1]>0) y=L.ay+hh+LABEL_GAP_Y*k; else if(d[1]<0) y=L.ay-hh-LABEL_GAP_Y*k-L.h;
+      const r={x0:x,y0:y,x1:x+L.w,y1:y+L.h};
+      let pen=0;
+      for(const q of placed) if(r.x0<q.x+q.w+4&&r.x1>q.x-4&&r.y0<q.y+q.h+4&&r.y1>q.y-4) pen+=1000;
+      if(L.box&&r.x0<L.box.x1+2&&r.x1>L.box.x0-2&&r.y0<L.box.y1+2&&r.y1>L.box.y0-2) pen+=500;
+      for(const b of boxes) if(r.x0<b.x1&&r.x1>b.x0&&r.y0<b.y1&&r.y1>b.y0) pen+=60;
+      for(const s of segs) if(segRectHit(s[0],s[1],s[2],s[3],r)) pen+=25;
+      for(const t of dots) if(t.x>=r.x0-3&&t.x<=r.x1+3&&t.y>=r.y0-3&&t.y<=r.y1+3) pen+=80;
+      if(W&&H){                                   /* 别放到画布外面被裁掉 */
+        const vx0=(6-S.pan.x)/S.zoom, vy0=(6-S.pan.y)/S.zoom, vx1=(W-6-S.pan.x)/S.zoom, vy1=(H-6-S.pan.y)/S.zoom;
+        if(r.x0<vx0||r.x1>vx1||r.y0<vy0||r.y1>vy1) pen+=150;
+      }
+      if(pen<bestPen){ bestPen=pen; bx=x; by=y; }
+      if(pen===0) break;
+    }
+    L.x=bx; L.y=by; S.labelAuto[L.key]={dx:bx-L.ax, dy:by-L.ay}; placed.push(L);
+  }
+  return list;
+}
+function drawLabel(L){
+  const k=labelK();
+  const cx=L.x+L.w/2, cy=L.y+L.h/2, lr={x0:L.x,y0:L.y,x1:L.x+L.w,y1:L.y+L.h};
+  let tip=null;
+  if(L.box){
+    const b={x0:L.box.x0-4,y0:L.box.y0-4,x1:L.box.x1+4,y1:L.box.y1+4};
+    if(cx<b.x0||cx>b.x1||cy<b.y0||cy>b.y1){ const t=rayRect(cx,cy,L.ax,L.ay,b,true); if(t!==null) tip=[cx+(L.ax-cx)*t,cy+(L.ay-cy)*t]; }
+  } else if(L.ax<lr.x0||L.ax>lr.x1||L.ay<lr.y0||L.ay>lr.y1) tip=[L.ax,L.ay];
+  ctx.save();
+  if(tip){
+    const t=rayRect(cx,cy,tip[0],tip[1],lr,false);
+    const sx=cx+(tip[0]-cx)*(t===null?1:t), sy=cy+(tip[1]-cy)*(t===null?1:t);
+    const dx=tip[0]-sx, dy=tip[1]-sy, len=Math.hypot(dx,dy);
+    if(len>7){
+      const ux=dx/len, uy=dy/len;
+      ctx.strokeStyle=L.stroke; ctx.fillStyle=L.stroke; ctx.lineWidth=1.3*k; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(tip[0]-ux*5*k,tip[1]-uy*5*k); ctx.stroke();
+      arrowHead(ctx,tip[0],tip[1],ux,uy,7*k);          /* 小箭头指向目标 */
+    }
+  }
+  rrect(ctx,L.x,L.y,L.w,L.h,6*k); ctx.fillStyle='rgba(255,255,255,.95)'; ctx.fill();
+  ctx.strokeStyle=L.stroke; ctx.lineWidth=1.4*k; ctx.stroke();
+  let tx=L.x+LABEL_PAD*k;
+  if(L.dot){                                    /* 节点颜色只用一个小圆点表示 */
+    ctx.fillStyle=L.dot; ctx.beginPath(); ctx.arc(tx+4*k,L.y+L.h/2,4*k,0,7); ctx.fill();
+    tx+=12*k;
+  }
+  ctx.font=labelFont(k); ctx.fillStyle=L.fg; ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText(L.text,tx,L.y+L.h/2);
+  ctx.restore();
+}
+function drawLabels(){
+  const list=layoutLabels(labelList());
+  S.labelRects=list;
+  for(const L of list) drawLabel(L);
+}
+/* 标签命中（后画的在上）；拖动标签时不触发下面的接线 / 选择 / 删除逻辑 */
+function labelAt(p){
+  const ls=S.labelRects||[];
+  for(let i=ls.length-1;i>=0;i--){ const L=ls[i];
+    if(p.x>=L.x&&p.x<=L.x+L.w&&p.y>=L.y&&p.y<=L.y+L.h) return L; }
+  return null;
+}
+function labelsReset(){ S.labelOff={}; S.labelAuto={}; S.labelAutoSig=''; S.labelRects=[]; S.labelHidden={}; updateHiddenBtn(); }
+function syncLabelUI(){
+  const a=$('tgLabel'), b=$('tgLabelComps'), v=$('labelSizeVal');
+  if(a) a.classList.toggle('on',S.labelOn);
+  if(b) b.classList.toggle('on',S.labelComps);
+  if(v) v.textContent=Math.round(S.labelScale*100)+'%';
+  updateHiddenBtn();
+}
+/* 等电位组的标注位置：优先连接点，其次普通引脚，最后三极管 / 继电器引脚。
+   同一组有多个候选时，优先用「已经被拖动过」的那个锚点，标签就不会因为电路变化跳到别的引脚上。 */
+function groupPos(g){
+  const net=S.net; if(!net) return null;
+  const cands=[];
+  for(const pt of S.points) if(refGroup({t:'pt',p:pt.id})===g) cands.push({x:pt.x,y:pt.y,key:'v:p'+pt.id});
+  for(let pass=0;pass<2;pass++)
+    for(const c of S.comps){ if((c.type==='npn'||c.type==='pnp'||c.type==='relay')!==(pass===1)) continue;
+      const k=COMP_DEFS[c.type].terms.length;
+      for(let i=0;i<k;i++) if(refGroup({t:'term',c:c.id,i})===g){ const t=termPos(c,i); cands.push({x:t.x,y:t.y,key:'v:c'+c.id+'#'+i}); } }
+  if(!cands.length) return null;
+  return cands.find(p=>S.labelOff[p.key])||cands[0];
+}
+/* 节点字母按「连接点 / 引脚身份」记住：删掉别的元件、接上别的导线之后，
+   原来的 A 点、B 点还是 A 点、B 点，不会整体改名（学生对照课本和笔记时能对上）。 */
+function groupAnchorKeys(g){
+  const keys=[];
+  for(const pt of S.points) if(refGroup({t:'pt',p:pt.id})===g) keys.push('p'+pt.id);
+  for(let pass=0;pass<2;pass++)
+    for(const c of S.comps){ if((c.type==='npn'||c.type==='pnp'||c.type==='relay')!==(pass===1)) continue;
+      const k=COMP_DEFS[c.type].terms.length;
+      for(let i=0;i<k;i++) if(refGroup({t:'term',c:c.id,i})===g) keys.push('c'+c.id+'#'+i); }
+  return keys;
+}
+/* 悬空组：这一组里没有任何导线接进来（比如还没接线的元件引脚）。
+   悬空的引脚不参与节点编号，也不标注电位 —— 否则刚放几个元件，画布上就冒出一堆「X 点 0.00 V」。 */
+function groupFloating(g){
+  for(const w of S.wires) if(refGroup(w.a)===g||refGroup(w.b)===g) return false;
+  return true;
+}
+function applyStableNames(net){
+  const memo=S.nameMemo||new Map(), used=new Set(['0']);
+  const names=new Array(net.nGroups).fill('');
+  names[net.groundGroup]='0';
+  const groups=[];
+  for(let g=0;g<net.nGroups;g++){
+    if(g===net.groundGroup||groupFloating(g)) continue;   /* 悬空组不编号 */
+    groups.push(g);
+  }
+  const keysOf=new Map(), pending=[];
+  for(const g of groups){
+    const keys=groupAnchorKeys(g); keysOf.set(g,keys);
+    const hit=keys.find(k=>memo.has(k)&&!used.has(memo.get(k)));
+    if(hit){ const nm=memo.get(hit); names[g]=nm; used.add(nm); } else pending.push(g);
+  }
+  let n=0;
+  const nextName=()=>{ for(;;){ const nm=n<26?String.fromCharCode(65+n):'A'+(n-25); n++; if(!used.has(nm)) return nm; } };
+  for(const g of pending){ const nm=nextName(); names[g]=nm; used.add(nm); }
+  const next=new Map();
+  for(const g of groups) for(const k of keysOf.get(g)) next.set(k,names[g]);
+  S.nameMemo=next;
+  net.names=names;
+}
+function draw(dt){
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,H);
+  drawGrid();
+  ctx.save(); ctx.translate(S.pan.x,S.pan.y); ctx.scale(S.zoom,S.zoom);
+  drawWires(); for(const c of S.comps) drawComp(c); drawNodes(); drawFlowArrows(dt); drawLabels(); drawBand();
+  ctx.restore();
+}
+
+/* ---------- 图表：各点电位随可调元件阻值变化 ---------- */
+function niceStep(range,target){
+  const raw=Math.max(range,1e-6)/target, p=Math.pow(10,Math.floor(Math.log10(raw))), n=raw/p;
+  return (n<1.5?1:n<3?2:n<7?5:10)*p;
+}
+/* 曲线只和「电学内容」有关：元件种类 / 编号 / 参数、导线连接、连接点个数。
+   拖动元件、缩放元件、加探针都不改变它，所以不会触发重新扫描 81 次求解。 */
+function elecSig(){
+  const params=S.comps.map(c=>{ const d=COMP_DEFS[c.type]; const ks=Object.keys(d.def||{}).sort();
+    return c.type+c.id+':'+ks.map(k=>c[k]).join(','); }).join(';');
+  return S.sig+'|'+params+'|'+(S.chartTarget||'');
+}
+function sweepChart(){
+  const sel=S.sel&&S.sel.kind==='comp'?compById(S.sel.id):null;
+  if(sel&&ADJ[sel.type]) S.chartTarget=sel.id;
+  const targets=S.comps.filter(c=>ADJ[c.type]);
+  const sig=elecSig();
+  if(sig===S.chartSig) return; S.chartSig=sig;
+  if(!targets.length){ S.chartData=null; S.chartTarget=null; return; }
+  let tgt=targets.find(c=>c.id===S.chartTarget)||targets[0]; S.chartTarget=tgt.id;
+  const a=ADJ[tgt.type], N=80, series=[], xs=[]; let names=null, ground=null, init=null, got=0;
+  for(let i=0;i<=N;i++){
+    const t=Math.max(a.smin,a.min)+(a.max-Math.max(a.smin,a.min))*i/N;
+    const cl=S.comps.map(c=>c.id===tgt.id?Object.assign({},c,{[a.key]:t}):c);
+    const net=buildNet(cl,S.wires,S.points); if(net.error) break;
+    const res=simulate(net,{steady:true,init:init}); if(!res.ok) continue;   /* 个别点无解就跳过 */
+    init=res.v;
+    if(!got){ applyStableNames(net); names=net.names; ground=net.groundGroup; for(let j=0;j<net.nGroups;j++) series.push([]); }
+    got++;
+    for(let j=0;j<net.nGroups;j++) series[j].push(res.vn[net.groupRep[j]]);
+    xs.push(compR(cl.find(c=>c.id===tgt.id)));
+  }
+  S.chartFail=got<2;
+  if(S.chartFail){ S.chartData=null; return; }
+  S.chartData={tgtId:tgt.id,N:names.length,series,xs,names,ground};
+}
+function drawChart(){
+  const ch=$('chart'), g=ch.getContext('2d'); const r=$('chartBox').getBoundingClientRect();
+  const w=r.width,h=r.height; g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,w,h);
+  g.font='12px "Microsoft YaHei",sans-serif';
+  if(!S.chartData){ g.fillStyle='#94a3b8'; g.textAlign='center'; g.textBaseline='middle';
+    g.fillText(S.chartFail?'这个电路在部分阻值下无解，曲线画不出来'
+      :'电路里加一个可调元件（变阻器 / 电位器 / 光敏 / 热敏电阻），这里会画出各点电位随它阻值变化的曲线',w/2,h/2); return; }
+  const D=S.chartData, tgt=compById(D.tgtId); if(!tgt){ S.chartData=null; return; }
+  const m={l:46,r:14,t:24,b:24}, pw=w-m.l-m.r, ph=h-m.t-m.b;
+  let lo=0, hi=0; for(const s of D.series) for(const v of s){ if(v<lo) lo=v; if(v>hi) hi=v; }
+  if(hi-lo<1e-6) hi=lo+1;
+  const pad=(hi-lo)*0.08; lo-=pad*0.5; hi+=pad;
+  let x0=Math.min(...D.xs); const x1=Math.max(...D.xs);
+  if(x0<x1*0.02) x0=0;   /* 起点接近 0 时横轴从 0 画起 */
+  const xspan=Math.max(1e-9,x1-x0);
+  const X=r2=>m.l+pw*((r2-x0)/xspan), Y=v=>m.t+ph*(1-(v-lo)/(hi-lo));
+  const step=niceStep(hi-lo,5), dec=step<0.1?2:(step<1?1:0);
+  g.lineWidth=1;
+  for(let v=Math.ceil(lo/step-1e-9)*step; v<=hi+1e-9; v+=step){
+    g.beginPath(); g.strokeStyle='#eef2f8'; g.moveTo(m.l,Y(v)); g.lineTo(w-m.r,Y(v)); g.stroke();
+    g.fillStyle='#64748b'; g.textAlign='right'; g.textBaseline='middle'; g.fillText(v.toFixed(dec),m.l-6,Y(v));
+  }
+  g.textAlign='center'; g.textBaseline='top';
+  for(let i=0;i<=4;i++){ const xv=x0+xspan*i/4;
+    g.fillStyle='#64748b'; g.fillText(Math.abs(xv-Math.round(xv))<1e-9?xv.toFixed(0):xv.toFixed(1),X(xv),m.t+ph+6);
+    g.beginPath(); g.strokeStyle='#eef2f8'; g.moveTo(X(xv),m.t); g.lineTo(X(xv),m.t+ph); g.stroke(); }
+  g.fillStyle='#0f172a'; g.textAlign='left'; g.textBaseline='middle';
+  g.fillText('各点电位 (V)  随 '+tgt.name+'（'+COMP_DEFS[tgt.type].label+'）阻值 (Ω) 变化 · 直流稳态',m.l,11);
+  for(let n=0;n<D.N;n++){ if(n===D.ground) continue;
+    g.strokeStyle=NODE_COLORS[n%NODE_COLORS.length]; g.lineWidth=2.2; g.beginPath();
+    D.series[n].forEach((v,i)=>{ const x=X(D.xs[i]), y=Y(v); i?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke(); }
+  const rc=compR(tgt);
+  g.strokeStyle='#0f172a'; g.setLineDash([4,4]); g.lineWidth=1.2;
+  g.beginPath(); g.moveTo(X(rc),m.t); g.lineTo(X(rc),m.t+ph); g.stroke(); g.setLineDash([]);
+  if(S.res&&S.net&&S.net.nGroups===D.N){
+    for(let n=0;n<D.N;n++){ if(n===D.ground) continue;
+      g.fillStyle=NODE_COLORS[n%NODE_COLORS.length]; g.beginPath(); g.arc(X(rc),Y(groupV(n)),4,0,7); g.fill();
+      g.strokeStyle='#fff'; g.lineWidth=1.5; g.stroke(); }
+  }
+  g.strokeStyle='#cbd5e1'; g.lineWidth=1; g.strokeRect(m.l,m.t,pw,ph);
+  S.chartGeom={m,pw,x0,xspan};
+}
+function renderLegend(){
+  const el=$('legend'); const net=S.net,res=S.res;
+  if(!net||!res){ el.innerHTML='<div class="hint">电路无解</div>'; return; }
+  let h='<div style="font-weight:700;margin-bottom:4px">节点电位</div>';
+  for(let g=0;g<net.nGroups;g++){
+    if(!net.names[g]) continue;                 /* 悬空的引脚不编号、不显示 */
+    h+='<div class="li"><span class="sw" style="background:'+groupColor(g)+'"></span><span class="nm">'+net.names[g]+'</span>'
+      +'<span class="vl" data-group="'+g+'">'+fmtV(groupV(g))+'</span></div>';
+  }
+  el.innerHTML=h;
+}
+function updateLive(){
+  const net=S.net,res=S.res;
+  $('simT').textContent=S.simT.toFixed(3)+' s'+(S.transientActive?(S.settled?'（已稳定）':(S.slowmo?'（慢放）':'（充放电中）')):'（稳态）');
+  const msg=$('msg'), warn=circuitWarn();
+  if(S.err){ msg.style.display='block'; msg.textContent=S.err; }
+  else if(warn){ msg.style.display='block'; msg.textContent=warn; }
+  else msg.style.display='none';
+  if(S.sel&&S.sel.kind==='comp'){
+    const c=compById(S.sel.id);
+    if(c){ const box=$('measBox'); if(box) box.innerHTML=compMeas(c).map(r=>r[2]?'<div class="note">'+r[1]+'</div>':'<span>'+r[0]+'</span><b>'+r[1]+'</b>').join('');
+      const a=ADJ[c.type];
+      if(a){ const v1=$('adjVal'), v2=$('adjR');
+        if(v1) v1.textContent=(c.type==='ldr')?Math.round(c[a.key])+'%':(c.type==='ntc')?Math.round(c[a.key])+' ℃':Math.round(c[a.key]*100)+'%';
+        if(v2) v2.textContent=fmtR(compR(c)); } }
+  }
+  if(S.sel&&S.sel.kind==='wire'){ const e=net&&net.wireEls.get(S.sel.id); const w=$('wireI'); if(w) w.textContent=e?fmtI(e.I):'—'; }
+  document.querySelectorAll('#legend .vl').forEach(e=>{ const g=+e.dataset.group; if(net&&res) e.textContent=fmtV(groupV(g)); });
+  const pb=$('probeBody');
+  if(S.probes.length&&net&&res){
+    pb.innerHTML=S.probes.map(p=>{
+      if(p.wire!=null){ const e=net.wireEls.get(p.wire); return '<div class="row"><label>导线电流</label><b>'+fmtI(e?e.I:0)+'</b></div>'; }
+      const n=net.refNode(p.ref); return '<div class="row"><label>'+net.names[net.groupOf[n]]+' 点电位</label><b>'+fmtV(n<0?0:res.vn[n])+'</b></div>';
+    }).join('');
+  } else if(!S.probes.length){
+    pb.innerHTML='<div class="hint">在左侧「工具」里选「探针测量」：点引脚 / 连接点 = 测电位，点导线 = 测电流，再点一次取消。</div>';
+  }
+}
+
+/* ---------- 右侧属性面板 ---------- */
+/* 参数输入：每项是 [键, 名称, 最小值, 步长, 最大值]。上下限都夹住，避免学生输入 10⁹ V 这类离谱数值 */
+const FIELDS={
+  source:[['V','电压 (V)',0.1,0.5,100]], vcc:[['V','电压 (V)',0.1,0.5,100]],
+  resistor:[['R','阻值 (Ω)',0.1,1,1e7]], lamp:[['R','灯丝电阻 (Ω)',0.1,1,1e5]], buzzer:[['R','等效电阻 (Ω)',1,10,1e5]],
+  rheostat:[['Rmax','最大阻值 (Ω)',1,10,1e5]], rheostat4:[['Rmax','最大阻值 (Ω)',1,10,1e5]], pot:[['Rmax','总阻值 (Ω)',1,10,1e5]],
+  ldr:[['Rdark','暗电阻 (Ω)',1,100,1e8],['Rlight','亮电阻 (Ω)',1,100,1e7]],
+  ntc:[['R25','25℃ 阻值 (Ω)',1,100,1e6]],   /* 热敏电阻的材料常数超出高中范围，不放进属性面板（内部仍按 3950 计算） */
+  npn:[['beta','电流放大倍数 β',1,10,1000]], pnp:[['beta','电流放大倍数 β',1,10,1000]],
+  cap:[['C','电容量 (μF)',1,100,1e6]],
+  relay:[['Rcoil','线圈电阻 (Ω)',1,10,1e5],['Ith','吸合电流 (mA)',1,5,1000]]
+};
+function renderProp(){
+  const box=$('propBody');
+  if(S.tool==='box'){
+    box.className='';
+    if(S.node){
+      const r=S.node, ws=nodeWires(r), isPt=r.t==='pt';
+      box.innerHTML='<div class="hint">'+(isPt?'这是一个连接点':'这是元件的一个引脚')+'，上面连着 <b>'+ws.length+'</b> 根导线。</div>'
+        +'<div class="row"><button id="nWire">从这里接线</button><button id="nDelW" class="danger">删除线路</button></div>'
+        +(isPt?'<div class="row"><button id="nDelP" class="danger">删除这个连接点</button></div>':'');
+      $('nWire').addEventListener('click',()=>{ S.wiring={ref:r}; });
+      $('nDelW').addEventListener('click',()=>{ nodeDeleteWires(r); renderProp(); });
+      const dp=$('nDelP'); if(dp) dp.addEventListener('click',()=>{ nodeDeletePoint(r); renderProp(); });
+      return;
+    }
+    if(multiCount()){
+      const m=S.multi;
+      box.innerHTML='<div class="hint">已选中 <b>'+m.comps.length+'</b> 个元件、<b>'+m.points.length+'</b> 个连接点、<b>'+m.wires.length+'</b> 根导线。</div>'
+        +'<div class="hint">拖动其中任意一个 = 整体移动；按 Delete 或右键 = 批量删除；R 旋转、M 镜像。</div>'
+        +'<div class="row"><button id="mRot">旋转 90°</button><button id="mMir">左右镜像</button></div>'
+        +'<div class="row"><button id="mMirV">上下镜像</button><button id="mDel" class="danger">删除选中的全部</button></div>'
+        +'<div class="row"><button id="mBig">放大元件 ＋</button><button id="mSmall">缩小元件 －</button></div>'
+        +'<div class="row"><button id="mClr">取消选择</button></div>';
+      $('mRot').addEventListener('click',()=>{ rotateSel(); });
+      $('mMir').addEventListener('click',()=>{ mirrorSel(false); });
+      $('mMirV').addEventListener('click',()=>{ mirrorSel(true); });
+      $('mBig').addEventListener('click',()=>{ resizeSel(1); });
+      $('mSmall').addEventListener('click',()=>{ resizeSel(-1); });
+      $('mDel').addEventListener('click',()=>{ multiDelete(); renderProp(); });
+      $('mClr').addEventListener('click',()=>{ multiClear(); renderProp(); });
+      return;
+    }
+    box.className='hint';
+    box.innerHTML='在空白处按住鼠标拖出一个框，把要一起处理的元件框进去。<br>单击引脚 / 连接点可以选中节点。';
+    return;
+  }
+  if(!S.sel){ box.className='hint'; box.innerHTML='点击画布上的元件，这里显示它的参数和实时测量值。'; return; }
+  if(S.sel.kind==='wire'){ box.className=''; box.innerHTML='<div class="hint">这是一根导线。</div><div class="row"><label>电流</label><b id="wireI">—</b></div>'
+    +'<div class="row"><button id="pDel" class="danger">删除这根导线</button></div>';
+    $('pDel').addEventListener('click',()=>{ delSel(); renderProp(); }); return; }
+  if(S.sel.kind==='point'){ box.className=''; box.innerHTML='<div class="hint">这是一个连接点（导线在此相接）。</div>'
+    +'<div class="row"><button id="pDel" class="danger">删除这个连接点</button></div>';
+    $('pDel').addEventListener('click',()=>{ delSel(); renderProp(); }); return; }
+  const c=compById(S.sel.id); if(!c){ S.sel=null; return renderProp(); }
+  box.className='';
+  const d=COMP_DEFS[c.type], a=ADJ[c.type];
+  let h='<div class="row"><label>元件</label><b>'+c.name+'（'+d.label+'）</b></div>';
+  if(a) h+='<div class="row"><label>'+a.label+'</label><b id="adjVal"></b></div>'
+    +'<input type="range" id="adjSlider" min="'+a.min+'" max="'+a.max+'" step="'+a.step+'" value="'+c[a.key]+'">'
+    +'<div class="row"><label>当前阻值</label><b id="adjR"></b></div>';
+  (FIELDS[c.type]||[]).forEach(f=>{ h+='<div class="row"><label>'+f[1]+'</label><input type="number" data-key="'+f[0]+'" value="'+c[f[0]]+'" min="'+f[2]+'" max="'+f[4]+'" step="'+f[3]+'"></div>'; });
+  if(c.type==='switch') h+='<div class="row"><label>状态</label><button id="swBtn" class="'+(c.closed?'on':'')+'">'+(c.closed?'闭合':'断开')+'</button></div>';
+  h+='<div class="row"><label>元件大小</label><b>'+Math.round(compSize(c)*100)+'%</b></div>'
+    +'<div class="row"><button id="pBig">放大元件 ＋</button><button id="pSmall">缩小元件 －</button></div>';
+  h+='<hr><div class="kv" id="measBox"></div><hr>'
+    +'<div class="row"><button id="pRot">旋转 90°</button><button id="pMir">左右镜像</button></div>'
+    +'<div class="row"><button id="pMirV">上下镜像</button><button id="pDel" class="danger">删除</button></div>';
+  box.innerHTML=h;
+  const sl=$('adjSlider');
+  if(sl){ sl.addEventListener('pointerdown',pushHist);
+    sl.addEventListener('input',()=>{ c[a.key]=+sl.value; markDirty(); }); }
+  const sb=$('swBtn'); if(sb) sb.addEventListener('click',()=>{ pushHist(); c.closed=!c.closed; markDirty(true); });
+  box.querySelectorAll('input[type=number]').forEach(inp=>inp.addEventListener('change',()=>{
+    let v=parseFloat(inp.value); if(!isFinite(v)) v=c[inp.dataset.key];
+    v=Math.min(+inp.max,Math.max(+inp.min,v)); inp.value=v;      /* 超出范围就夹回来，输入框里也显示夹后的值 */
+    pushHist(); c[inp.dataset.key]=v; markDirty(); }));
+  $('pRot').addEventListener('click',()=>rotateSel());
+  $('pMir').addEventListener('click',()=>mirrorSel(false));
+  $('pMirV').addEventListener('click',()=>mirrorSel(true));
+  $('pBig').addEventListener('click',()=>resizeSel(1));
+  $('pSmall').addEventListener('click',()=>resizeSel(-1));
+  $('pDel').addEventListener('click',()=>delSel());
+}
+function renderProbes(){ updateLive(); }
+/* 放大 / 缩小元件的目标：框选模式 = 框里的元件；选择模式 = 选中的元件；什么都没选中 = 全部元件。
+   选中的是导线 / 连接点 / 节点时不做任何事（避免误把全部元件一起放大缩小）。
+   大小只改符号和引脚位置，不改电路参数，所以求解结果逐位不变。 */
+function resizeTargets(){
+  if(S.tool==='box'){
+    if(S.multi.comps.length) return S.multi.comps.map(compById).filter(Boolean);
+    if(S.multi.points.length||S.multi.wires.length||S.node) return [];
+    return S.comps.slice();
+  }
+  if(S.sel) return S.sel.kind==='comp'?(compById(S.sel.id)?[compById(S.sel.id)]:[]):[];
+  return S.comps.slice();
+}
+function resizeSel(dir){
+  const cs=resizeTargets(); if(!cs.length) return 0;
+  pushHist();
+  for(const c of cs){
+    const k=compSize(c)+(dir>0?COMP_SIZE_STEP:-COMP_SIZE_STEP);
+    c.sz=Math.round(Math.min(COMP_SIZE_MAX,Math.max(COMP_SIZE_MIN,k))*100)/100;
+  }
+  markDirty(true);
+  return cs.length;
+}
+function rotateSel(){
+  const ids=(S.tool==='box'&&S.multi.comps.length)?S.multi.comps
+           :(S.sel&&S.sel.kind==='comp'?[S.sel.id]:[]);
+  if(!ids.length) return;
+  pushHist();
+  for(const id of ids){ const c=compById(id); if(c) c.rot=((c.rot||0)+1)%4; }
+  markDirty();
+}
+/* 镜像：把选中的元件沿屏幕水平（vertical=false）或竖直（vertical=true）方向翻转。
+   屏幕翻转 = 旋转之后再做一次本地镜像。本地 x 轴在 rot 为偶数时与屏幕水平方向平行、
+   为奇数时与屏幕竖直方向平行，所以「左右镜像」遇到奇数 rot 要先转 180° 再翻本地 x，
+   「上下镜像」遇到偶数 rot 要先转 180° 再翻本地 x。
+   镜像只改画法：引脚编号不变，电路含义完全不变。 */
+function mirrorSel(vertical){
+  const ids=(S.tool==='box'&&S.multi.comps.length)?S.multi.comps
+           :(S.sel&&S.sel.kind==='comp'?[S.sel.id]:[]);
+  if(!ids.length) return;
+  pushHist();
+  for(const id of ids){ const c=compById(id); if(!c) continue;
+    if(vertical!==((c.rot||0)%2===1)) c.rot=((c.rot||0)+2)%4;
+    c.mx=c.mx?0:1;
+  }
+  markDirty();
+}
+
+/* ---------- 左侧工作栏：折叠 + 元件库图标 ---------- */
+document.querySelectorAll('.sec-h').forEach(h=>h.addEventListener('click',()=>{
+  const s=h.parentElement; s.dataset.open=(s.dataset.open==='1'?'0':'1');
+}));
+function iconBox(type){
+  const b=BBOX[type], t=TERM_POS[type];
+  let x0=b[0],x1=b[2],y0=b[1],y1=b[3];
+  for(const p of t){ x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); y0=Math.min(y0,p[1]); y1=Math.max(y1,p[1]); }
+  return [x0-4,y0-4,x1+4,y1+4];
+}
+function makeIcon(type){
+  const IW=40, IH=28, dpr=window.devicePixelRatio||1;
+  const c=document.createElement('canvas'); c.width=IW*dpr; c.height=IH*dpr; c.style.width=IW+'px'; c.style.height=IH+'px';
+  const g=c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  const b=iconBox(type), s=Math.min(IW/(b[2]-b[0]), IH/(b[3]-b[1]));
+  g.translate(IW/2,IH/2); g.scale(s,s); g.translate(-(b[0]+b[2])/2,-(b[1]+b[3])/2);
+  drawSym(g,Object.assign({id:-1,type:type,x:0,y:0,rot:0},COMP_DEFS[type].def));
+  return c;
+}
+const PAL_ORDER=['source','vcc','gnd','resistor','rheostat','rheostat4','pot','ldr','ntc','switch','lamp','buzzer',
+                 'led','diode','npn','pnp','cap','relay','voltmeter','ammeter'];
+PAL_ORDER.forEach(t=>{
+  const b=document.createElement('button'); b.className='pal'; b.dataset.add=t; b.title=COMP_DEFS[t].label;
+  b.appendChild(makeIcon(t));
+  const sp=document.createElement('span'); sp.textContent=COMP_DEFS[t].label; b.appendChild(sp);
+  $('palette').appendChild(b);
+});
+$('palette').addEventListener('click',e=>{
+  const b=e.target.closest('.pal'); if(!b) return;
+  pushHist();
+  const p=freeSpot(b.dataset.add);                 /* 自动找空位，不堆在画布中心 */
+  const c=addComp(b.dataset.add,p.x,p.y,0);
+  if(S.tool==='box'){ multiClear(); S.multi.comps.push(c.id); S.sel=null; }   /* 框选模式下新元件直接进多选集合 */
+  else S.sel={kind:'comp',id:c.id};
+  markDirty(true);
+});
+/* 底部曲线：可以整体收起（屏幕矮的时候画布更大） */
+function applyChartOpen(){
+  const w=$('chartWrap'), b=$('btnChart');
+  if(w) w.classList.toggle('closed',!S.chartOpen);
+  if(b) b.classList.toggle('on',S.chartOpen);
+  resize();
+}
+$('btnChart').onclick=()=>{ S.chartOpen=!S.chartOpen; applyChartOpen(); };
+$('btnRedo').onclick=()=>redo();
+$('btnDel').onclick=()=>{ if(S.tool==='box'&&multiCount()) multiDelete(); else delSel(); renderProp(); };
+/* ---------- 触屏：没有右键和双击，用「长按」代替 ----------
+   长按标签 = 隐藏这个标签；长按元件 / 导线 / 连接点 = 选中并弹出快捷菜单（删除、旋转、镜像、开关） */
+let lpTimer=null, lpFrom=null;
+function clearLP(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer=null; } }
+function closeActMenu(){ const m=$('actMenu'); if(m) m.style.display='none'; }
+function lpBegin(e,p){
+  clearLP(); if(e.pointerType!=='touch'&&e.pointerType!=='pen') return;
+  lpFrom={x:e.clientX,y:e.clientY};
+  lpTimer=setTimeout(()=>{ lpTimer=null; longPress(e,p); },600);
+}
+function lpMove(e){ if(lpTimer&&lpFrom&&Math.hypot(e.clientX-lpFrom.x,e.clientY-lpFrom.y)>8) clearLP(); }
+function longPress(e,p){
+  const lb=labelAt(p);
+  if(lb){ hideLabel(lb.key); return; }
+  const h=hitTest(p); if(!h) return;
+  if(h.kind==='comp') S.sel={kind:'comp',id:h.c.id};
+  else if(h.kind==='wire') S.sel={kind:'wire',id:h.w.id};
+  else if(h.kind==='point') S.sel={kind:'point',id:h.p.id};
+  else return;
+  renderProp();
+  const m=$('actMenu'); if(!m) return;
+  const c=S.sel.kind==='comp'?compById(S.sel.id):null;
+  let h2='<button data-act="del" class="danger">删除</button>';
+  if(c){ h2+='<button data-act="rot">旋转</button><button data-act="mir">镜像</button>';
+    if(c.type==='switch') h2+='<button data-act="sw">'+(c.closed?'断开':'闭合')+'</button>'; }
+  m.innerHTML=h2; m.style.display='flex';
+  const r=cv.getBoundingClientRect();
+  m.style.left=Math.max(4,Math.min(r.width-200,e.clientX-r.left+8))+'px';
+  m.style.top=Math.max(4,Math.min(r.height-52,e.clientY-r.top+8))+'px';
+}
+$('actMenu').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const a=b.dataset.act;
+  if(a==='del') delSel();
+  else if(a==='rot') rotateSel();
+  else if(a==='mir') mirrorSel(false);
+  else if(a==='sw'){ const c=S.sel&&compById(S.sel.id); if(c){ pushHist(); c.closed=!c.closed; markDirty(true); } }
+  closeActMenu(); renderProp();
+});
+
+/* ---------- 鼠标交互 ---------- */
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{
+  const p=toWorld(e); S.mouse=p;
+  closeActMenu(); lpBegin(e,p);
+  try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+  const lb=S.tool==='probe'?null:labelAt(p);   /* 探针工具下标签不拦截点击，否则被标签盖住的导线 / 引脚没法加探针 */
+  if(lb){                                   /* 按在标签上：左键 = 拖动标签，右键 = 隐藏这个标签（不删除元件） */
+    if(e.button===0) S.drag={kind:'label',key:lb.key,ax:lb.ax,ay:lb.ay,ox:p.x-lb.x,oy:p.y-lb.y};
+    else if(e.button===2) hideLabel(lb.key);
+    return;
+  }
+  if(e.button===2){
+    if(S.wiring){ S.wiring=null; return; }
+    if(S.tool==='box'&&multiCount()){ multiDelete(); renderProp(); return; }   /* 框选模式下右键 = 批量删除 */
+    const h=hitTest(p);
+    if(h){ S.sel = h.kind==='comp' ? {kind:'comp',id:h.c.id}
+            : h.kind==='wire' ? {kind:'wire',id:h.w.id}
+            : h.kind==='point' ? {kind:'point',id:h.p.id}
+            : {kind:'comp',id:h.c.id};
+      delSel(); }
+    return;
+  }
+  if(S.wiring){
+    const h=hitTest(p);
+    if(h&&(h.kind==='term'||h.kind==='point')){ pushHist(); addWire(S.wiring.ref,hitRef(h)); S.wiring=null; markDirty(true); }
+    else if(!h){ pushHist(); const pt=addPoint(p.x,p.y); addWire(S.wiring.ref,{t:'pt',p:pt.id}); S.wiring={ref:{t:'pt',p:pt.id}}; markDirty(); }
+    else S.wiring=null;
+    return;
+  }
+  if(S.tool==='probe'){
+    const h=hitTest(p); if(!h) return;
+    if(h.kind==='term'||h.kind==='point'){ const ref=hitRef(h);
+      const i=S.probes.findIndex(x=>x.ref&&refEq(x.ref,ref));
+      if(i>=0) S.probes.splice(i,1); else S.probes.push({ref:ref}); }
+    else if(h.kind==='wire'){ const i=S.probes.findIndex(x=>x.wire===h.w.id);
+      if(i>=0) S.probes.splice(i,1); else S.probes.push({wire:h.w.id}); }
+    renderProbes(); return;
+  }
+  if(S.tool==='box'){
+    const h=hitTest(p);
+    /* 已经在多选集合里的元件 / 连接点 → 整体拖动 */
+    if(h&&h.kind==='comp'&&multiHas('comps',h.c.id)){ S.drag=multiDrag(p); return; }
+    if(h&&h.kind==='point'&&multiHas('points',h.p.id)){ S.drag=multiDrag(p); return; }
+    /* 单击引脚 / 连接点 = 选中这个节点（右侧面板里可以接线或删线路） */
+    if(h&&(h.kind==='term'||h.kind==='point')){ multiClear(); S.node=hitRef(h); renderProp(); return; }
+    /* 单击元件 = 只选它一个，并可以直接拖走 */
+    if(h&&h.kind==='comp'){ multiClear(); S.multi.comps.push(h.c.id); renderProp(); S.drag=multiDrag(p); return; }
+    if(h&&h.kind==='wire'){ multiClear(); S.multi.wires.push(h.w.id); renderProp(); return; }
+    /* 空白处按住拖动 = 拉框 */
+    if(!e.shiftKey) multiClear();
+    S.sel=null; renderProp();
+    S.drag={kind:'band',x0:p.x,y0:p.y,x1:p.x,y1:p.y,keep:e.shiftKey};
+    return;
+  }
+  const h=hitTest(p);
+  if(h&&h.kind==='term'){ S.wiring={ref:hitRef(h)}; S.sel=null; renderProp(); return; }
+  if(h&&h.kind==='point'){ S.wiring={ref:hitRef(h)}; S.sel=null; renderProp(); return; }
+  if(h&&h.kind==='comp'){ S.sel={kind:'comp',id:h.c.id}; renderProp();
+    S.drag={kind:'comp',id:h.c.id,dx:h.c.x-p.x,dy:h.c.y-p.y,moved:false}; return; }
+  if(h&&h.kind==='wire'){ S.sel={kind:'wire',id:h.w.id}; renderProp(); return; }
+  S.sel=null; renderProp();
+  S.drag={kind:'pan',x0:e.clientX,y0:e.clientY,px:S.pan.x,py:S.pan.y};
+});
+/* 记下多选集合里每个元件 / 连接点的起始位置，拖动时按同一个偏移量整体移动 */
+function multiDrag(p){
+  const items=[];
+  for(const id of S.multi.comps){ const c=compById(id); if(c) items.push({o:c,x:c.x,y:c.y}); }
+  for(const id of S.multi.points){ const pt=pointById(id); if(pt) items.push({o:pt,x:pt.x,y:pt.y}); }
+  return {kind:'multi',x0:p.x,y0:p.y,items,dx:0,dy:0,moved:false};
+}
+cv.addEventListener('pointermove',e=>{
+  const p=toWorld(e); S.mouse=p; lpMove(e);
+  const d=S.drag;
+  if(!d){ cv.style.cursor=(S.tool!=='probe'&&labelAt(p))?'move':(S.tool==='probe'?'crosshair':(S.tool==='box'?'cell':'default')); return; }
+  if(d.kind==='label'){ S.labelOff[d.key]={dx:p.x-d.ox-d.ax, dy:p.y-d.oy-d.ay}; return; }
+  if(d.kind==='comp'){
+    const c=compById(d.id); if(!c) return;
+    const nx=snap(p.x+d.dx), ny=snap(p.y+d.dy);
+    if(nx!==c.x||ny!==c.y){ if(!d.moved){ pushHist(); d.moved=true; } c.x=nx; c.y=ny; markDirty(); }
+  } else if(d.kind==='multi'){
+    const dx=snap(p.x-d.x0), dy=snap(p.y-d.y0);
+    if(dx===d.dx&&dy===d.dy) return;
+    if(!d.moved){ pushHist(); d.moved=true; }
+    d.dx=dx; d.dy=dy;
+    for(const it of d.items){ it.o.x=it.x+dx; it.o.y=it.y+dy; }
+    markDirty();
+  } else if(d.kind==='band'){ d.x1=p.x; d.y1=p.y; }
+  else if(d.kind==='pan'){ S.pan.x=d.px+(e.clientX-d.x0); S.pan.y=d.py+(e.clientY-d.y0); S.userView=true; }
+});
+cv.addEventListener('pointerup',()=>{
+  const d=S.drag; S.drag=null;
+  if(d&&d.kind==='band'){
+    const r={x0:Math.min(d.x0,d.x1),y0:Math.min(d.y0,d.y1),x1:Math.max(d.x0,d.x1),y1:Math.max(d.y0,d.y1)};
+    if(r.x1-r.x0>3||r.y1-r.y0>3) boxSelect(r,d.keep); else if(!d.keep) multiClear();
+    renderProp();
+  }
+});
+cv.addEventListener('dblclick',e=>{
+  const h=hitTest(toWorld(e));
+  if(h&&h.kind==='comp'&&h.c.type==='switch'){ pushHist(); h.c.closed=!h.c.closed; markDirty(true); }
+});
+cv.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  const p=toWorld(e), z=Math.min(3,Math.max(0.3,S.zoom*(e.deltaY<0?1.1:1/1.1)));
+  S.pan.x=mx-p.x*z; S.pan.y=my-p.y*z; S.zoom=z; S.userView=true; $('zoomLbl').textContent=Math.round(z*100)+'%';
+},{passive:false});
+window.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='Escape'){ S.wiring=null; if(S.tool==='box'){ multiClear(); renderProp(); } return; }
+  if(e.key==='Delete'||e.key==='Backspace'){
+    if(S.tool==='box'&&multiCount()){ multiDelete(); renderProp(); e.preventDefault(); return; }
+    delSel(); e.preventDefault(); return; }
+  if((e.key==='r'||e.key==='R')&&!e.ctrlKey){ rotateSel(); return; }
+  if((e.key==='m'||e.key==='M')&&!e.ctrlKey){ mirrorSel(e.shiftKey); return; }
+  if((e.key==='+'||e.key==='=')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ resizeSel(1); e.preventDefault(); return; }
+  if((e.key==='-'||e.key==='_')&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ resizeSel(-1); e.preventDefault(); return; }
+  if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.key.toLowerCase()==='z'&&e.shiftKey))){ redo(); e.preventDefault(); return; }
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){ undo(); e.preventDefault(); }
+});
+window.addEventListener('resize',()=>{ resize(); if(!S.userView) fitView(); });
+
+/* ---------- 工具栏 ---------- */
+function setTool(t){ S.tool=t; $('toolSel').classList.toggle('on',t==='select'); $('toolProbe').classList.toggle('on',t==='probe');
+  $('toolBox').classList.toggle('on',t==='box');
+  cv.style.cursor=t==='probe'?'crosshair':(t==='box'?'cell':'default');
+  if(t!=='box'){ multiClear(); S.drag=null; }
+  renderProp(); }
+$('toolSel').onclick=()=>setTool('select');
+$('toolBox').onclick=()=>setTool('box');
+$('toolProbe').onclick=()=>setTool('probe');
+$('tgFlow').onclick=()=>{ S.currentColors=!S.currentColors; $('tgFlow').classList.toggle('on',S.currentColors); };
+$('tgMotion').onclick=()=>{ S.flowOn=!S.flowOn; $('tgMotion').classList.toggle('on',S.flowOn); };
+$('tgV').onclick=()=>{ S.showV=!S.showV; $('tgV').classList.toggle('on',S.showV); };
+$('tgI').onclick=()=>{ S.showI=!S.showI; $('tgI').classList.toggle('on',S.showI); };
+$('tgLabel').onclick=()=>{ S.labelOn=!S.labelOn; $('tgLabel').classList.toggle('on',S.labelOn); };
+$('tgLabelComps').onclick=()=>{ S.labelComps=!S.labelComps; $('tgLabelComps').classList.toggle('on',S.labelComps); S.labelAutoSig=''; };
+$('btnLabelBig').onclick=()=>setLabelScale(S.labelScale+LABEL_SCALE_STEP);
+$('btnLabelSmall').onclick=()=>setLabelScale(S.labelScale-LABEL_SCALE_STEP);
+$('btnLabelShow').onclick=()=>labelsShowAll();
+function setFlowGain(kind,v){
+  const n=parseFloat(v); if(!isFinite(n)) return;
+  const x=Math.min(FLOW_GAIN_MAX,Math.max(FLOW_GAIN_MIN,Math.round(n*10)/10));
+  if(kind==='color') S.flowColorGain=x; else S.flowSpeedGain=x;
+  const el=$(kind==='color'?'flowColorGain':'flowSpeedGain'); if(el) el.value=String(x);
+  const lbl=$(kind==='color'?'flowColorVal':'flowSpeedVal'); if(lbl) lbl.textContent='×'+x.toFixed(1);
+  renderCurrentLegend();
+}
+$('flowColorGain').addEventListener('input',e=>setFlowGain('color',e.target.value));
+$('flowSpeedGain').addEventListener('input',e=>setFlowGain('speed',e.target.value));
+$('btnCompBig').onclick=()=>resizeSel(1);
+$('btnCompShrink').onclick=()=>resizeSel(-1);
+$('btnUndo').onclick=undo;
+$('btnClear').onclick=()=>{ pushHist(); S.comps=[];S.wires=[];S.points=[];S.probes=[];S.sel=null;S.wiring=null; multiClear(); labelsReset(); markDirty(true); renderProbes(); };
+$('btnFit').onclick=()=>{ S.userView=false; fitView(); };
+function zoomBy(f){ const z=Math.min(3,Math.max(0.3,S.zoom*f)); const cx=W/2, cy=H/2;
+  const wx=(cx-S.pan.x)/S.zoom, wy=(cy-S.pan.y)/S.zoom;
+  S.pan.x=cx-wx*z; S.pan.y=cy-wy*z; S.zoom=z; S.userView=true; $('zoomLbl').textContent=Math.round(z*100)+'%'; }
+$('btnZoomIn').onclick=()=>zoomBy(1.25);
+$('btnZoomOut').onclick=()=>zoomBy(0.8);
+$('ckTrans').onchange=e=>{ S.transientOn=e.target.checked; S.simVn=null; S.simInit=null; S.simT=0; markDirty(); };
+$('btnResetCap').onclick=()=>{ S.simVn=null; S.simInit=null; S.simT=0; markDirty(); };
+$('btnSteady').onclick=()=>{ S.transientOn=false; $('ckTrans').checked=false; S.simVn=null; S.simInit=null; S.simT=0; markDirty(); };
+
+/* ---------- 自制模板：新建 / 保存 / 加载 / 导入 / 导出 ----------
+   模板就是一份完整的电路快照（元件 + 导线 + 连接点）加上名字。
+   存在浏览器 localStorage 里，导出成一个 .circuit.json 文件，可以拷给同学或换电脑继续用。 */
+const TPL_KEY='circuit-sim.templates.v1', TPL_APP='circuit-sim', TPL_VER=1;
+let TPLS=[];            /* 模板库 */
+let tplPendingDel=-1;   /* 删除要点两次：第一次只是标记 */
+
+function esc(s){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function tplSay(text,warn){ const el=$('tplMsg'); if(!el) return; el.textContent=text; el.classList.toggle('warn',!!warn); }
+
+/* 把当前画布打包成模板（深拷贝，之后继续改电路不会影响已保存的模板） */
+function tplPack(name){
+  const nm=String(name==null?'':name).trim().slice(0,40)||'未命名模板';
+  return { app:TPL_APP, v:TPL_VER, name:nm, savedAt:Date.now(),
+    comps:JSON.parse(JSON.stringify(S.comps)),
+    wires:JSON.parse(JSON.stringify(S.wires)),
+    points:JSON.parse(JSON.stringify(S.points)),
+    /* 标签的摆放、隐藏和大小也跟着模板一起存，重新打开时布局不变 */
+    labels:{ off:JSON.parse(JSON.stringify(S.labelOff)), hidden:JSON.parse(JSON.stringify(S.labelHidden)),
+             scale:S.labelScale, on:S.labelOn, comps:S.labelComps } };
+}
+
+/* 校验并清洗一份模板数据。纯函数：只读入参，不碰画布状态。
+   任何一项不合格都整份拒绝，绝不把坏数据放进画布（否则求解器会算出乱七八糟的结果）。 */
+function tplParse(text){
+  let o=null;
+  try{ o=JSON.parse(text); }catch(e){ return {ok:false,err:'这不是合法的 JSON 文件'}; }
+  if(!o||typeof o!=='object'||Array.isArray(o)) return {ok:false,err:'文件内容不是模板'};
+  if(o.app!==TPL_APP) return {ok:false,err:'这不是电路仿真实验室导出的模板文件'};
+  if(o.v!==TPL_VER) return {ok:false,err:'模板版本不匹配（文件是 v'+o.v+'，当前支持 v'+TPL_VER+'）'};
+  if(!Array.isArray(o.comps)||!Array.isArray(o.wires)||!Array.isArray(o.points))
+    return {ok:false,err:'模板缺少元件 / 导线 / 连接点数据'};
+  const num=v=>typeof v==='number'&&isFinite(v);
+  const comps=[], cids=new Set(), ctype=new Map(), usedNames=new Set();
+  for(const c of o.comps){
+    if(!c||typeof c!=='object') return {ok:false,err:'元件数据格式错误'};
+    const d=COMP_DEFS[c.type];
+    if(!d) return {ok:false,err:'模板里有不认识的元件类型：'+String(c.type)};
+    if(!num(c.id)||cids.has(c.id)) return {ok:false,err:'元件编号重复或缺失'};
+    if(!num(c.x)||!num(c.y)) return {ok:false,err:'元件「'+d.label+'」的位置数据缺失'};
+    cids.add(c.id); ctype.set(c.id,c.type);
+    const want=(typeof c.name==='string'&&c.name.trim())?c.name.trim().slice(0,24):'';
+    const nc={ id:c.id, type:c.type, x:c.x, y:c.y,
+      rot:((Math.round(num(c.rot)?c.rot:0)%4)+4)%4,
+      mx:(c.mx===1||c.mx===true)?1:0,          /* 镜像标记：只认 0 / 1，其余一律当 0 */
+      sz:Math.min(COMP_SIZE_MAX,Math.max(COMP_SIZE_MIN,num(c.sz)?c.sz:1)),   /* 元件大小倍率，坏值回退 1 并夹到范围 */
+      name:(want&&!usedNames.has(want))?want:nextName(d.prefix,usedNames) };   /* 图上不允许重名 */
+    usedNames.add(nc.name);
+    /* 参数只接受「与默认值同类型且是有限数」的值，其余一律回退到默认值 */
+    for(const k in d.def){
+      const dv=d.def[k], sv=c[k];
+      nc[k]=(typeof dv==='number')?(num(sv)?sv:dv):(typeof dv==='boolean'?!!sv:(sv===undefined?dv:sv));
+    }
+    const a=ADJ[c.type]; if(a&&num(nc[a.key])) nc[a.key]=Math.min(a.max,Math.max(a.min,nc[a.key]));
+    for(const f of (FIELDS[c.type]||[])) if(num(nc[f[0]])) nc[f[0]]=Math.min(f[4],Math.max(f[2],nc[f[0]]));   /* 参数夹到输入框允许的范围 */
+    comps.push(nc);
+  }
+  const points=[], pids=new Set();
+  for(const p of o.points){
+    if(!p||!num(p.id)||pids.has(p.id)||!num(p.x)||!num(p.y)) return {ok:false,err:'连接点数据格式错误'};
+    pids.add(p.id); points.push({id:p.id,x:p.x,y:p.y});
+  }
+  const okRef=r=>{
+    if(!r||typeof r!=='object') return false;
+    if(r.t==='term') return cids.has(r.c)&&Number.isInteger(r.i)&&r.i>=0&&r.i<COMP_DEFS[ctype.get(r.c)].terms.length;
+    if(r.t==='pt') return pids.has(r.p);
+    return false;
+  };
+  const wires=[], wids=new Set();
+  const mkRef=r=> r.t==='term' ? {t:'term',c:r.c,i:r.i} : {t:'pt',p:r.p};
+  for(const w of o.wires){
+    if(!w||!num(w.id)||wids.has(w.id)) return {ok:false,err:'导线编号重复或缺失'};
+    if(!okRef(w.a)||!okRef(w.b)) return {ok:false,err:'有导线接到了不存在的引脚或连接点'};
+    wids.add(w.id); wires.push({id:w.id,a:mkRef(w.a),b:mkRef(w.b)});
+  }
+  let maxId=0;
+  for(const c of comps) maxId=Math.max(maxId,c.id);
+  for(const p of points) maxId=Math.max(maxId,p.id);
+  for(const w of wires) maxId=Math.max(maxId,w.id);
+  /* 标签设置是可选的：旧模板没有这一项就用默认值；每一项都清洗，坏值不会进画布 */
+  const L=(o.labels&&typeof o.labels==='object'&&!Array.isArray(o.labels))?o.labels:{};
+  const off={}; if(L.off&&typeof L.off==='object'&&!Array.isArray(L.off))
+    for(const k in L.off){ const v=L.off[k]; if(v&&num(v.dx)&&num(v.dy)) off[String(k).slice(0,40)]={dx:v.dx,dy:v.dy}; }
+  const hidden={}; if(L.hidden&&typeof L.hidden==='object'&&!Array.isArray(L.hidden))
+    for(const k in L.hidden) if(L.hidden[k]===true) hidden[String(k).slice(0,40)]=true;
+  const labels={ off, hidden,
+    scale:num(L.scale)?Math.min(LABEL_SCALE_MAX,Math.max(LABEL_SCALE_MIN,L.scale)):1,
+    on:L.on!==false, comps:L.comps!==false };
+  return {ok:true,tpl:{ app:TPL_APP, v:TPL_VER,
+    name:(typeof o.name==='string'&&o.name.trim())?o.name.trim().slice(0,40):'导入的模板',
+    savedAt:num(o.savedAt)?o.savedAt:Date.now(),
+    comps, wires, points, nextId:maxId+1, labels }};
+}
+
+/* 把模板装进画布（会先压一次撤销栈，Ctrl+Z 能回到上一份电路） */
+function tplApply(tpl){
+  pushHist();
+  S.comps=JSON.parse(JSON.stringify(tpl.comps));
+  S.wires=JSON.parse(JSON.stringify(tpl.wires));
+  S.points=JSON.parse(JSON.stringify(tpl.points));
+  S.probes=[]; S.sel=null; S.wiring=null; multiClear(); labelsReset();
+  if(tpl.labels){                            /* 模板里存了标签的摆放 / 隐藏 / 大小就按它恢复 */
+    S.labelOff=JSON.parse(JSON.stringify(tpl.labels.off||{}));
+    S.labelHidden=JSON.parse(JSON.stringify(tpl.labels.hidden||{}));
+    S.labelScale=tpl.labels.scale; S.labelOn=tpl.labels.on; S.labelComps=tpl.labels.comps;
+    S.labelAutoSig=''; syncLabelUI();
+  }
+  S.nextId=Math.max(1,tpl.nextId||1);
+  for(const c of S.comps) S.nextId=Math.max(S.nextId,c.id+1);
+  for(const p of S.points) S.nextId=Math.max(S.nextId,p.id+1);
+  for(const w of S.wires) S.nextId=Math.max(S.nextId,w.id+1);
+  S.dirty=true; S.needSolve=true; S.simVn=null; S.simInit=null; S.simT=0; S.sig='';
+  S.chartData=null; S.chartSig=''; S.userView=false;
+  renderProp(); renderProbes(); fitView(); sweepChart();
+}
+
+/* 文件名：去掉系统不允许的字符 */
+function tplFileName(name){
+  const s=String(name==null?'':name).replace(/[\\/:*?"<>|\r\n\t]+/g,'_').trim().slice(0,40)||'模板';
+  return s+'.circuit.json';
+}
+function tplExportText(tpl){ return JSON.stringify(tpl,null,2); }
+function tplDownload(tpl){
+  const text=tplExportText(tpl);
+  try{
+    const blob=new Blob([text],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a'); a.href=url; a.download=tplFileName(tpl.name);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    return true;
+  }catch(e){ return false; }
+}
+
+/* 模板库存进 localStorage；读出来时逐份重新校验，坏条目直接丢掉 */
+function tplStoreGet(){
+  try{
+    const raw=window.localStorage.getItem(TPL_KEY); if(!raw) return [];
+    const arr=JSON.parse(raw); if(!Array.isArray(arr)) return [];
+    const out=[];
+    for(const t of arr){ const r=tplParse(JSON.stringify(t)); if(r.ok) out.push(r.tpl); }
+    return out;
+  }catch(e){ return []; }
+}
+function tplStoreSet(list){
+  try{ window.localStorage.setItem(TPL_KEY,JSON.stringify(list)); return true; }catch(e){ return false; }
+}
+
+function tplUniqueName(base){
+  let n=base, k=2;
+  while(TPLS.some(t=>t.name===n)){ n=base+'（'+k+'）'; k++; }
+  return n;
+}
+/* 保存当前电路：同名就覆盖（用同一个名字更新自己的模板） */
+function tplSaveCurrent(name){
+  if(!S.comps.length) return {ok:false,err:'画布是空的，先放几个元件再保存'};
+  const nm=String(name==null?'':name).trim().slice(0,40)||('模板 '+(TPLS.length+1));
+  const t=tplPack(nm);
+  const i=TPLS.findIndex(x=>x.name===nm);
+  if(i>=0) TPLS[i]=t; else TPLS.push(t);
+  tplStoreSet(TPLS); renderTplList();
+  return {ok:true,tpl:t,overwrote:i>=0};
+}
+/* 导入一份模板文本：校验通过才入库，同名自动加序号，不覆盖已有模板 */
+function tplImportText(text){
+  const r=tplParse(text);
+  if(!r.ok) return r;
+  const t=r.tpl; t.name=tplUniqueName(t.name);
+  TPLS.push(t); tplStoreSet(TPLS); renderTplList();
+  return {ok:true,tpl:t};
+}
+
+function renderTplList(){
+  const box=$('tplList'); if(!box) return;
+  if(!TPLS.length){ box.innerHTML='<div class="hint">还没有自制模板。画好电路后，上面起个名字，点「保存当前电路为模板」。</div>'; return; }
+  box.innerHTML=TPLS.map((t,i)=>
+    '<div class="tpl"><span class="tpl-n" title="'+esc(t.name)+'">'+esc(t.name)+'</span>'
+    +'<button data-act="load" data-i="'+i+'">加载</button>'
+    +'<button data-act="export" data-i="'+i+'">导出</button>'
+    +'<button data-act="del" data-i="'+i+'" class="danger">'+(tplPendingDel===i?'确认删除':'删除')+'</button></div>'
+  ).join('');
+}
+
+$('btnNew').onclick=()=>{
+  pushHist();
+  S.comps=[]; S.wires=[]; S.points=[]; S.probes=[]; S.sel=null; S.wiring=null; multiClear();
+  S.dirty=true; S.needSolve=true; S.simVn=null; S.simInit=null; S.simT=0; S.sig='';
+  S.chartData=null; S.chartSig=''; S.userView=false;
+  renderProp(); renderProbes(); fitView(); sweepChart();
+  tplSay('已新建空白电路，Ctrl+Z 可以回到刚才那份');
+};
+$('btnTplSave').onclick=()=>{
+  const r=tplSaveCurrent($('tplName').value);
+  if(!r.ok){ tplSay(r.err,true); return; }
+  tplSay(r.overwrote?'已更新同名模板「'+r.tpl.name+'」':'已保存模板「'+r.tpl.name+'」');
+};
+$('btnTplImport').onclick=()=>$('tplFile').click();
+$('tplFile').onchange=e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const r=tplImportText(String(rd.result||''));
+    if(!r.ok){ tplSay('导入失败：'+r.err,true); return; }
+    tplApply(r.tpl);
+    tplSay('已导入并加载「'+r.tpl.name+'」，Ctrl+Z 可以回到刚才那份');
+  };
+  rd.onerror=()=>tplSay('导入失败：文件读不出来',true);
+  rd.readAsText(f);
+  e.target.value='';
+};
+$('tplList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');
+  if(!b){ if(tplPendingDel>=0){ tplPendingDel=-1; renderTplList(); } return; }
+  const i=+b.dataset.i, act=b.dataset.act, t=TPLS[i]; if(!t) return;
+  if(act==='load'){ tplApply(t); tplSay('已加载模板「'+t.name+'」，Ctrl+Z 可以回到刚才那份'); }
+  else if(act==='export'){ const ok=tplDownload(t); tplSay(ok?'已导出「'+t.name+'」到下载文件夹':'导出失败：浏览器不允许下载文件',!ok); }
+  else if(act==='del'){
+    if(tplPendingDel===i){ TPLS.splice(i,1); tplPendingDel=-1; tplStoreSet(TPLS); renderTplList(); tplSay('已删除模板「'+t.name+'」'); }
+    else { tplPendingDel=i; renderTplList(); tplSay('再点一次「确认删除」才会真的删掉「'+t.name+'」',true); }
+  }
+});
+
+TPLS=tplStoreGet(); renderTplList();
+
+/* ---------- AI 画电路：学生说需求 → AI 返回电路 JSON → 校验后直接打开 ----------
+   两种用法：
+   1) 页面直连 AI（老师或学生在「AI 接口设置」里填 OpenAI 兼容接口的地址 / 密钥 / 模型，存在本机 localStorage）；
+   2) 不配置接口：点「复制提示词」发给任意 AI 聊天，再把 AI 返回的 JSON 粘贴到框里点「生成并打开电路」。
+   提示词同时放在 AI-电路生成-提示词.md 里（两者必须保持一致，测试会比对）。 */
+const AI_CFG_KEY='circuit-sim.ai.v1';
+const AI_SYSTEM_PROMPT=`你是一个中学通用技术 / 物理电路的绘图助手。学生会用自然语言描述想要的电路，你要把它画成「电路仿真实验室」(circuit-sim.html) 能直接打开的 JSON 数据。
+
+【输出要求】
+1. 只输出一个 JSON 对象，不要输出任何解释、标题或多余文字。
+2. JSON 结构：
+{
+  "app": "circuit-sim",
+  "v": 1,
+  "name": "电路名称（不超过 20 字）",
+  "comps": [ { "id": 1, "type": "source", "x": 140, "y": 300, "rot": 1, "V": 6, "name": "E1" } ],
+  "points": [ { "id": 100, "x": 140, "y": 140 } ],
+  "wires": [ { "id": 200, "a": {"t":"term","c":1,"i":0}, "b": {"t":"pt","p":100} } ]
+}
+3. comps / points / wires 的 id 必须是互不重复的正整数；导线 a、b 引用元件引脚 {"t":"term","c":元件id,"i":引脚序号} 或连接点 {"t":"pt","p":连接点id}。
+4. 每个元件都要有 id、type、x、y；参数只写需要的（不写的用默认值）；name 可以省略（省略时按前缀自动编号）。
+5. 一个引脚可以接多根导线；要在空白处分叉时放一个连接点 points，再把导线接到这个连接点上。
+
+【坐标与朝向】
+- 画布单位是像素，建议放在 x: 60~900、y: 60~560 的范围内，元件中心坐标取 10 的倍数，元件之间至少留 160 的间距，不要重叠。
+- rot 是 0 / 1 / 2 / 3，表示把元件顺时针旋转 0° / 90° / 180° / 270°（屏幕 y 轴向下）；rot=0 时元件横放。
+- 引脚位置 = 元件中心 (x,y) + 引脚本地坐标 (lx,ly) 旋转后的结果：
+  rot=0: (lx, ly)；rot=1: (-ly, lx)；rot=2: (-lx, -ly)；rot=3: (ly, -lx)。
+  例如 source 的引脚 0（+）本地坐标是 (-60,0)，rot=1 时在 (x, y-60)，即正上方。
+
+【元件表】（type：名称，前缀，引脚序号:含义，参数:默认值[范围]）
+- source：直流电源，前缀 E，引脚 0:正极(+)、1:负极(−)，V:6 [0.1~100] V。
+- vcc：电源正极 +V，前缀 VCC，引脚 0:+V，V:5 [0.1~100] V。通常和 gnd 一起用。
+- gnd：接地 GND，前缀 GND，引脚 0:GND。所有 gnd 自动连在一起。
+- resistor：定值电阻，前缀 R，引脚 0:1、1:2，R:10 [0.1~10000000] Ω。
+- rheostat：两接线柱滑动变阻器，前缀 RP，引脚 0:1、1:2，Rmax:100 [1~100000] Ω，k:0.5 [0~1]（滑片位置，接入电阻 = Rmax×k）。
+- rheostat4：四接线柱滑动变阻器，前缀 RP，引脚 0:A(左下)、1:B(右下)、2:C(左上)、3:D(右上)，Rmax:100，k:0.5。
+  一上一下接法（A–C、A–D、B–C、B–D）才能变阻（接入电阻 = Rmax×k 或 Rmax×(1-k)，k 是滑片位置）；接 A–B 是定值 Rmax；接 C–D 几乎短路。演示滑动变阻器时优先用它，并说明「一上一下」接线。
+- pot：三脚电位器，前缀 RP，引脚 0:左端1、1:滑片W、2:右端2，Rmax:100，k:0.5（1 端到滑片电阻 = Rmax×k，滑片到 2 端 = Rmax×(1-k)）。
+- ldr：光敏电阻，前缀 RG，引脚 0:1、1:2，Rdark:2000、Rlight:200、light:50 [0~100]（光照越强阻值越小）。
+- ntc：热敏电阻（温度越高阻值越小），前缀 RT，引脚 0:1、1:2，R25:1000 Ω（25℃ 阻值），T:25 [-20~120] ℃。
+- switch：开关，前缀 S，引脚 0:1、1:2，closed:false（true 闭合 / false 断开）。
+- lamp：小灯泡，前缀 L，引脚 0:1、1:2，R:10 [0.1~100000] Ω（额定按 3 V 估算，亮度 = 实际功率 ÷ 额定功率）。
+- buzzer：蜂鸣器，前缀 BZ，引脚 0:1、1:2，R:200 [1~100000] Ω（电流大于 1 mA 发声）。
+- led：发光二极管，前缀 LED，引脚 0:正极(+)、1:负极(−)。正向压降约 1.9 V，需要串联限流电阻。
+- diode：二极管，前缀 D，引脚 0:正极(+)、1:负极(−)。电流从 0 流向 1 时导通（约 0.6~0.7 V）。
+- npn：NPN 三极管，前缀 V，引脚 0:C(集电极)、1:B(基极)、2:E(发射极)，beta:100 [1~1000]。发射极接低电位，基极电压约 0.7 V 时导通。
+- pnp：PNP 三极管，前缀 V，引脚 0:E(发射极)、1:B(基极)、2:C(集电极)，beta:100。发射极接高电位。
+- cap：电容，前缀 C，引脚 0:1、1:2，C:1000 [1~1000000] μF（隔直流、充电需要时间）。
+- relay：继电器，前缀 K，引脚 0:线圈+、1:线圈−、2:触点1、3:触点2，Rcoil:100 Ω，Ith:30 mA（线圈电流达到吸合电流时触点 2–3 闭合，降到 60% 以下释放）。
+- voltmeter：电压表，前缀 V，引脚 0:正(+)、1:负(−)，内阻极大（并联测量）。
+- ammeter：电流表，前缀 A，引脚 0:正(+)、1:负(−)，内阻极小（串联测量）。
+
+【接线与电路规则】
+1. 导线连接两个引脚或连接点；要分叉就接到同一个连接点或同一个引脚。
+2. 电路里必须有电源：至少一个 source，或 vcc + gnd。没有电源求解器会报错。
+3. 电源负极、gnd 符号自动作为参考地（0 V）。
+4. 串联：电流只有一条路径；并联：两个元件首尾分别接在同一对节点上（用连接点分叉）。
+5. 电源、发光二极管、二极管、电压表、电流表的 0 号引脚都是正极（+），1 号引脚是负极（−），不要接反。
+6. NPN 三极管：集电极经负载接高电位、发射极接低电位（或经电阻接地）、基极经电阻接控制信号；PNP 反过来。
+7. 元件不要互相重叠；导线尽量水平或竖直（连接点放在引脚正上方 / 正下方 / 正左 / 正右，坐标对齐），避免交叉。
+8. 除了学生明确要求悬空演示，所有元件都要真正接进电路。
+
+【示例：6 V 电源、滑动变阻器、10 Ω 定值电阻串联】
+{"app":"circuit-sim","v":1,"name":"串联电路","comps":[{"id":1,"type":"source","x":140,"y":300,"rot":1,"V":6,"name":"E1"},{"id":2,"type":"rheostat","x":330,"y":140,"rot":0,"Rmax":100,"k":0.5,"name":"RP1"},{"id":3,"type":"resistor","x":520,"y":300,"rot":1,"R":10,"name":"R1"}],"points":[{"id":4,"x":140,"y":140},{"id":5,"x":520,"y":140}],"wires":[{"id":6,"a":{"t":"term","c":1,"i":0},"b":{"t":"pt","p":4}},{"id":7,"a":{"t":"pt","p":4},"b":{"t":"term","c":2,"i":0}},{"id":8,"a":{"t":"term","c":2,"i":1},"b":{"t":"pt","p":5}},{"id":9,"a":{"t":"pt","p":5},"b":{"t":"term","c":3,"i":0}},{"id":10,"a":{"t":"term","c":3,"i":1},"b":{"t":"term","c":1,"i":1}}]}
+
+现在等待学生描述需求。请直接输出 JSON。`;
+
+function aiSay(text,warn){ const el=$('aiMsg'); if(!el) return; el.textContent=text; el.classList.toggle('warn',!!warn); }
+function aiCfgGet(){
+  try{ const raw=window.localStorage.getItem(AI_CFG_KEY); if(!raw) return null;
+    const o=JSON.parse(raw); if(!o||typeof o.url!=='string'||!/^https?:\/\//i.test(o.url.trim())) return null;
+    return {url:o.url.trim(), key:typeof o.key==='string'?o.key:'', model:typeof o.model==='string'&&o.model.trim()?o.model.trim():'deepseek-chat'};
+  }catch(e){ return null; }
+}
+function aiCfgLoadUI(){
+  const c=aiCfgGet();
+  if(c){ $('aiUrl').value=c.url; $('aiKey').value=c.key; $('aiModel').value=c.model; }
+}
+function aiCfgSave(){
+  const url=String($('aiUrl').value||'').trim(), key=String($('aiKey').value||'').trim(), model=String($('aiModel').value||'').trim()||'deepseek-chat';
+  if(!/^https?:\/\//i.test(url)){ aiSay('接口地址要以 http:// 或 https:// 开头',true); return false; }
+  try{ window.localStorage.setItem(AI_CFG_KEY,JSON.stringify({url,key,model})); }catch(e){}
+  $('aiCfg').style.display='none';
+  aiSay('接口设置已保存（只保存在这台电脑的浏览器里）');
+  return true;
+}
+function aiPromptText(req){ const r=String(req==null?'':req).trim(); return r?AI_SYSTEM_PROMPT+'\n\n我的需求：'+r:AI_SYSTEM_PROMPT; }
+function copyText(text){
+  try{
+    if(typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText)
+      return navigator.clipboard.writeText(text).then(()=>true,()=>legacyCopy(text));
+  }catch(e){}
+  return Promise.resolve(legacyCopy(text));
+}
+function legacyCopy(text){
+  try{
+    const ta=document.createElement('textarea'); ta.value=text;
+    ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select();
+    const ok=!!(document.execCommand&&document.execCommand('copy')); ta.remove(); return ok;
+  }catch(e){ return false; }
+}
+
+/* 从 AI 的回复里抠出 JSON：去掉 ``` 代码块、前后的解释文字，按括号配对找到完整对象 */
+function aiExtractJson(text){
+  let s=String(text==null?'':text).replace(/^\uFEFF/,'').trim();
+  const fence=s.match(/```(?:json|JSON)?\s*([\s\S]*?)```/);
+  if(fence) s=fence[1].trim();
+  const i=s.indexOf('{'); if(i<0) return null;
+  let depth=0, inStr=false, esc=false;
+  for(let k=i;k<s.length;k++){
+    const ch=s[k];
+    if(inStr){ if(esc) esc=false; else if(ch==='\\') esc=true; else if(ch==='"') inStr=false; continue; }
+    if(ch==='"'){ inStr=true; continue; }
+    if(ch==='{') depth++;
+    else if(ch==='}'){ depth--; if(depth===0) return s.slice(i,k+1); }
+  }
+  return null;
+}
+/* 容错清洗：AI 偶尔会漏掉 app/v、漏写 id、用元件名代替 id、把导线写成 ["E1:0","S1:0"] 等，这里统一成标准模板格式，
+   最后仍交给 tplParse 严格校验（参数范围、引脚是否存在等）。 */
+function aiNormalize(o){
+  if(!o||typeof o!=='object'||Array.isArray(o)) return o;
+  const out=Object.assign({},o);
+  if(out.app===undefined) out.app=TPL_APP;
+  if(out.v===undefined) out.v=TPL_VER;
+  if(!Array.isArray(out.comps)) return out;
+  const comps=out.comps.map(c=>(c&&typeof c==='object'&&!Array.isArray(c))?Object.assign({},c):c);
+  const points=Array.isArray(out.points)?out.points.map(p=>(p&&typeof p==='object'&&!Array.isArray(p))?Object.assign({},p):p):[];
+  let maxId=0;
+  for(const c of comps) if(c&&typeof c==='object'&&typeof c.id==='number'&&isFinite(c.id)) maxId=Math.max(maxId,c.id);
+  for(const p of points) if(p&&typeof p==='object'&&typeof p.id==='number'&&isFinite(p.id)) maxId=Math.max(maxId,p.id);
+  const nameToId=new Map(), usedNames=new Set();
+  for(const c of comps){
+    if(!c||typeof c!=='object') continue;
+    if(typeof c.id!=='number'||!isFinite(c.id)) c.id=++maxId;
+    if(typeof c.name==='string'&&c.name.trim()) usedNames.add(c.name.trim());
+  }
+  for(const c of comps){
+    if(!c||typeof c!=='object') continue;
+    const nm=(typeof c.name==='string'&&c.name.trim())?c.name.trim():'';
+    if(nm){ nameToId.set(nm,c.id); continue; }
+    /* 没写名字的元件也按「前缀 + 序号」认出来，这样导线里写 "E1:0" 也能对上 */
+    const d=COMP_DEFS[c.type]; if(!d) continue;
+    let n=1; while(usedNames.has(d.prefix+n)) n++;
+    const auto=d.prefix+n; usedNames.add(auto); nameToId.set(auto,c.id); c.name=auto;
+  }
+  for(const p of points){ if(!p||typeof p!=='object') continue; if(typeof p.id!=='number'||!isFinite(p.id)) p.id=++maxId; }
+  const pointIds=new Set(points.filter(p=>p&&typeof p==='object').map(p=>p.id));
+  /* 元件缺坐标：按网格自动摆开，保证还能打开 */
+  let slot=0;
+  for(const c of comps){
+    if(!c||typeof c!=='object') continue;
+    if(typeof c.x!=='number'||!isFinite(c.x)||typeof c.y!=='number'||!isFinite(c.y)){
+      c.x=160+(slot%4)*200; c.y=160+Math.floor(slot/4)*160; slot++;
+    }
+  }
+  const cidOf=v=>{
+    if(typeof v==='number'&&isFinite(v)) return v;
+    const s=String(v==null?'':v).trim();
+    if(nameToId.has(s)) return nameToId.get(s);
+    if(s!==''&&isFinite(+s)) return +s;
+    return null;
+  };
+  const refOf=r=>{
+    if(typeof r==='string'){
+      const s=r.trim();
+      const mp=s.match(/^(?:pt|p|#)[: ]?(\d+)$/i);
+      if(mp&&pointIds.has(Number(mp[1]))) return {t:'pt',p:Number(mp[1])};
+      const m=s.match(/^(.+?)[:#@](\d+)$/);
+      if(m){ const cid=cidOf(m[1]); return cid===null?null:{t:'term',c:cid,i:Number(m[2])}; }
+      return null;
+    }
+    if(Array.isArray(r)&&r.length===2){
+      if(typeof r[0]==='string'&&/^(?:pt|p)$/i.test(r[0].trim())) return {t:'pt',p:Number(r[1])};
+      const cid=cidOf(r[0]); return cid===null?null:{t:'term',c:cid,i:Number(r[1])};
+    }
+    if(r&&typeof r==='object'){
+      if(r.t==='term'){ const cid=cidOf(r.c); return cid===null?null:{t:'term',c:cid,i:Number(r.i)}; }
+      if(r.t==='pt') return {t:'pt',p:Number(r.p)};
+      if(r.point!==undefined) return {t:'pt',p:Number(r.point)};
+      if(r.comp!==undefined||r.c!==undefined){
+        const cid=cidOf(r.comp!==undefined?r.comp:r.c); if(cid===null) return null;
+        return {t:'term',c:cid,i:Number(r.i!==undefined?r.i:r.pin)};
+      }
+    }
+    return null;
+  };
+  let wires=Array.isArray(out.wires)?out.wires:[];
+  wires=wires.map(w=>{
+    if(Array.isArray(w)&&w.length===2) return {a:refOf(w[0]),b:refOf(w[1])};
+    if(w&&typeof w==='object'&&!Array.isArray(w)) return Object.assign({},w,{a:refOf(w.a!==undefined?w.a:w.from),b:refOf(w.b!==undefined?w.b:w.to)});
+    return w;
+  });
+  let wid=maxId;
+  for(const w of wires){
+    if(!w||typeof w!=='object') continue;
+    if(typeof w.id!=='number'||!isFinite(w.id)) w.id=++wid; else wid=Math.max(wid,w.id);
+  }
+  out.comps=comps; out.points=points; out.wires=wires;
+  return out;
+}
+function aiParse(text){
+  const js=aiExtractJson(text);
+  if(!js) return {ok:false,err:'AI 返回的内容里没有找到 JSON 电路数据（应该是一段以 { 开头、} 结尾的 JSON）'};
+  let o=null;
+  try{ o=JSON.parse(js); }catch(e){ return {ok:false,err:'AI 返回的 JSON 格式有错：'+e.message}; }
+  const r=tplParse(JSON.stringify(aiNormalize(o)));
+  return r.ok?r:{ok:false,err:r.err};
+}
+/* 解析并直接打开；同时存进「我的模板」（重名自动加序号），可以撤销回上一份电路 */
+function aiApply(text){
+  const r=aiParse(text);
+  if(!r.ok){ aiSay('电路没通过检查：'+r.err,true); return r; }
+  tplApply(r.tpl);
+  let shown=r.tpl.name;
+  try{ const saved=tplImportText(JSON.stringify(r.tpl)); if(saved.ok) shown=saved.tpl.name; }catch(e){}
+  aiSay('已生成并打开「'+shown+'」（'+r.tpl.comps.length+' 个元件、'+r.tpl.wires.length+' 根导线），并已存进「我的模板」。按「撤销」可以回到上一份电路。');
+  return {ok:true,tpl:r.tpl};
+}
+/* 让 AI 生成并打开：配了接口就直连；没配就把提示词 + 需求复制到剪贴板，走手动粘贴 */
+function aiAsk(){
+  const req=String($('aiReq').value||'').trim();
+  if(!req){ aiSay('先在上面的框里写一句你想要什么电路',true); return Promise.resolve({ok:false}); }
+  const cfg=aiCfgGet();
+  if(!cfg){
+    return copyText(aiPromptText(req)).then(copied=>{
+      aiSay(copied?'已把「提示词 + 你的需求」复制到剪贴板：请粘贴给任意 AI（豆包 / DeepSeek / Kimi…），再把 AI 返回的 JSON 粘贴到下面的框里，点「生成并打开电路」。'
+                  :'还没配置 AI 接口：请点「复制提示词」发给任意 AI，再把 AI 返回的 JSON 粘贴到下面的框里，点「生成并打开电路」。',!copied);
+      return {ok:false,manual:true,copied};
+    });
+  }
+  const btn=$('btnAiAsk'); if(btn) btn.disabled=true;
+  aiSay('AI 正在画图，请稍等…');
+  const call=(typeof window.fetch==='function')?window.fetch.call(window,cfg.url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
+      body:JSON.stringify({model:cfg.model,temperature:0.2,stream:false,
+        messages:[{role:'system',content:AI_SYSTEM_PROMPT},{role:'user',content:req}]})
+    }):Promise.reject(new Error('当前浏览器不支持联网调用'));
+  return call.then(res=>{
+    if(!res||!res.ok){
+      const st=res?res.status:'?';
+      const tip=st===401||st===403?'（密钥不对或没有权限）':(st===404?'（接口地址或模型名不对）':(st===429?'（请求太频繁或额度用完）':''));
+      throw new Error('AI 接口返回错误 '+st+tip);
+    }
+    return res.json();
+  }).then(data=>{
+    const content=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+    if(!content) throw new Error('AI 没有返回内容');
+    const r=aiApply(String(content));
+    if(!r.ok) aiSay('AI 返回的电路没通过检查：'+r.err+'。可以把需求写得更具体一点再试，或检查它是否只输出了 JSON。',true);
+    return r;
+  }).catch(err=>{
+    aiSay('调用 AI 失败：'+(err&&err.message?err.message:err)+'。可以检查「AI 接口设置」，或者改用「复制提示词」的手动方式。',true);
+    return {ok:false,err:String(err&&err.message?err.message:err)};
+  }).then(r=>{ if(btn) btn.disabled=false; return r; });
+}
+/* 用链接直接打开一份电路：circuit-sim.html#circuit=<JSON 的 base64url> */
+function b64uDecode(s){
+  s=String(s).replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='=';
+  const bin=atob(s), bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+$('btnAiAsk').onclick=()=>{ aiAsk(); };
+$('btnAiApply').onclick=()=>{ const t=String($('aiJson').value||'').trim(); if(!t){ aiSay('先把 AI 返回的电路 JSON 粘贴到框里',true); return; } aiApply(t); };
+$('btnAiPrompt').onclick=()=>{
+  const text=aiPromptText($('aiReq').value);
+  copyText(text).then(ok=>aiSay(ok?'已复制「提示词'+(String($('aiReq').value||'').trim()?' + 需求':'')+'」：粘贴给任意 AI，再把 AI 返回的 JSON 粘贴到下面的框里。'
+                                   :'复制失败：请手动选中提示词复制，或检查浏览器剪贴板权限。',!ok));
+};
+$('btnAiCfg').onclick=()=>{ const box=$('aiCfg'); const show=box.style.display==='none'; box.style.display=show?'block':'none'; if(show) aiCfgLoadUI(); };
+$('btnAiSave').onclick=()=>aiCfgSave();
+
+function fitView(){
+  const pts=[]; for(const c of S.comps){ const b=compBox(c); pts.push({x:b.x0-20,y:b.y0-20},{x:b.x1+20,y:b.y1+20}); }
+  for(const p of S.points) pts.push({x:p.x,y:p.y});
+  if(!pts.length||!W){ S.pan.x=0; S.pan.y=0; S.zoom=1; $('zoomLbl').textContent='100%'; return; }
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const p of pts){ x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y); }
+  const z=Math.min((W-40)/(x1-x0), (H-40)/(y1-y0), 2.2);
+  S.zoom=Math.max(0.4,z);
+  S.pan.x=Math.round(W/2-(x0+x1)/2*S.zoom); S.pan.y=Math.round(H/2-(y0+y1)/2*S.zoom);
+  $('zoomLbl').textContent=Math.round(S.zoom*100)+'%';
+}
+
+/* ---------- 示例电路 ---------- */
+function loadPreset(name){
+  pushHist();
+  S.comps=[];S.wires=[];S.points=[];S.probes=[];S.sel=null;S.wiring=null; multiClear(); labelsReset();
+  const C=(t,x,y,rot,pr)=>addComp(t,x,y,rot,pr);
+  const P=(x,y)=>addPoint(x,y);
+  const Wt=(a,i,b,j)=>addWire({t:'term',c:a.id,i:i},{t:'term',c:b.id,i:j});
+  const WP=(a,i,p)=>addWire({t:'term',c:a.id,i:i},{t:'pt',p:p.id});
+  const PW=(p,b,j)=>addWire({t:'pt',p:p.id},{t:'term',c:b.id,i:j});
+  const PP=(p,q)=>addWire({t:'pt',p:p.id},{t:'pt',p:q.id});
+  if(name==='series'){
+    const E=C('source',140,300,1,{V:6}), RP=C('rheostat',330,140,0,{Rmax:100,k:0.5}), R=C('resistor',520,300,1,{R:10});
+    const p1=P(140,140), p2=P(520,140);
+    WP(E,0,p1); PW(p1,RP,0); WP(RP,1,p2); PW(p2,R,0); Wt(R,1,E,1);
+  } else if(name==='divider'){
+    const E=C('source',140,300,1,{V:6}), RP=C('pot',400,200,0,{Rmax:100,k:0.5}), L=C('lamp',640,300,1,{R:50});
+    const p1=P(140,200), p2=P(460,420), p3=P(140,420), p4=P(640,120), p5=P(640,420);
+    WP(E,0,p1); PW(p1,RP,0); WP(RP,2,p2); PP(p2,p3); PW(p3,E,1);
+    WP(RP,1,p4); PW(p4,L,0); WP(L,1,p5); PP(p5,p2);
+  } else if(name==='switch'){
+    const E=C('source',140,320,1,{V:6}), L=C('lamp',340,140,0,{R:10}), Q=C('npn',560,300,0,{beta:100});
+    const SW=C('switch',220,220,1,{closed:true}), RP=C('rheostat',360,300,0,{Rmax:10000,k:0.2});
+    const p1=P(140,140), p2=P(600,140), p3=P(600,440), p4=P(140,440), p5=P(220,140), p6=P(220,300);
+    WP(E,0,p1); PP(p1,p5); PW(p5,L,0); WP(L,1,p2); PW(p2,Q,0);
+    WP(Q,2,p3); PP(p3,p4); PW(p4,E,1);
+    PW(p5,SW,0); WP(SW,1,p6); PW(p6,RP,0); Wt(RP,1,Q,1);
+  } else if(name==='rc'){
+    const E=C('source',140,300,1,{V:6}), SW=C('switch',300,140,0,{closed:false}), R=C('resistor',460,140,0,{R:100}), Cc=C('cap',600,300,1,{C:1000});
+    const p1=P(140,140), p2=P(600,140), p3=P(600,400), p4=P(140,400);
+    WP(E,0,p1); PW(p1,SW,0); Wt(SW,1,R,0); WP(R,1,p2); PW(p2,Cc,0); WP(Cc,1,p3); PP(p3,p4); PW(p4,E,1);
+  } else if(name==='nightlight'){
+    const V1=C('vcc',300,100,0,{V:5}), V2=C('vcc',700,40,0,{V:5});
+    const G1=C('gnd',300,500,0), G2=C('gnd',700,500,0);
+    const RP=C('rheostat',300,220,1,{Rmax:10000,k:0.5}), RG=C('ldr',300,380,1,{Rdark:2000,Rlight:200,light:50});
+    const R=C('resistor',700,140,1,{R:100}), D=C('led',700,270,1), Q=C('npn',660,400,0,{beta:100});
+    const p1=P(300,300), p2=P(460,300), p3=P(460,400);
+    Wt(V1,0,RP,0); WP(RP,1,p1); PW(p1,RG,0); Wt(RG,1,G1,0);
+    PP(p1,p2); PP(p2,p3); PW(p3,Q,1);
+    Wt(V2,0,R,0); Wt(R,1,D,0); Wt(D,1,Q,0); Wt(Q,2,G2,0);
+  } else if(name==='alarm'){
+    const V1=C('vcc',300,100,0,{V:5}), V2=C('vcc',700,40,0,{V:5});
+    const G1=C('gnd',300,500,0), G2=C('gnd',700,500,0);
+    const RT=C('ntc',300,220,1,{R25:1000,B:3950,T:25}), RP=C('rheostat',300,380,1,{Rmax:1000,k:0.1});
+    const BZ=C('buzzer',700,270,1,{R:200}), Q=C('npn',660,400,0,{beta:100});
+    const p1=P(300,300), p2=P(460,300), p3=P(460,400);
+    Wt(V1,0,RT,0); WP(RT,1,p1); PW(p1,RP,0); Wt(RP,1,G1,0);
+    PP(p1,p2); PP(p2,p3); PW(p3,Q,1);
+    Wt(V2,0,BZ,0); Wt(BZ,1,Q,0); Wt(Q,2,G2,0);
+  } else if(name==='current'){
+    /* 模板 1：分压偏置 + 可调射极电阻。RP2 设定电流，RL 变化时输出保持恒定。 */
+    const V=C('vcc',640,40,0,{V:12}), G1=C('gnd',280,500,0), G2=C('gnd',640,620,0);
+    const R1=C('resistor',280,140,1,{R:10000}), R2=C('resistor',280,380,1,{R:2200});
+    const Q=C('npn',600,380,0,{beta:100,name:'V1'});
+    const RL=C('rheostat',640,260,1,{Rmax:470,k:0.5,name:'RL'}), A=C('ammeter',640,140,1);
+    const RE=C('rheostat',640,520,1,{Rmax:100,k:0.5,name:'RP2'});
+    const pTop=P(280,60), pB=P(280,300), pQ=P(540,300);
+    Wt(V,0,A,0); Wt(A,1,RL,0); Wt(RL,1,Q,0); Wt(Q,2,RE,0); Wt(RE,1,G2,0);
+    WP(V,0,pTop); PW(pTop,R1,0); WP(R1,1,pB); PW(pB,R2,0); Wt(R2,1,G1,0);
+    PP(pB,pQ); PW(pQ,Q,1);
+  } else if(name==='mirror'){
+    /* 模板 2：V1 为二极管接法的参考管，基极互联；V2 将参考电流镜像到可调负载 RL。 */
+    const V=C('vcc',440,40,0,{V:12}), G1=C('gnd',440,500,0), G2=C('gnd',720,500,0);
+    const RR=C('resistor',440,140,1,{R:1000,name:'RREF'}), AR=C('ammeter',440,260,1);
+    const Q1=C('npn',480,380,0,{beta:100,mx:1,name:'V1'}), Q2=C('npn',680,380,0,{beta:100,name:'V2'});
+    const AO=C('ammeter',720,140,1), RL=C('rheostat',720,260,1,{Rmax:470,k:1,name:'RL'});
+    const pTop=P(720,60), pRef=P(440,340), pBase=P(540,320);
+    Wt(V,0,RR,0); Wt(RR,1,AR,0); WP(AR,1,pRef); PW(pRef,Q1,0);
+    Wt(Q1,2,G1,0); Wt(Q2,2,G2,0); Wt(Q1,1,Q2,1);
+    WP(AR,1,pBase); PW(pBase,Q1,1);
+    WP(V,0,pTop); PW(pTop,AO,0); Wt(AO,1,RL,0); Wt(RL,1,Q2,0);
+  } else if(name==='latch'){
+    /* 参考「模板 2」的 PNP + NPN 交叉反馈。S1 先合后断=启动；S2 断开=停止，重新闭合不会自行启动。 */
+    const V1=C('vcc',500,20,0,{V:5}), G=C('gnd',500,540,0), V2=C('vcc',40,500,3,{V:5});
+    const R=C('resistor',500,140,1,{R:10}), L=C('lamp',500,260,1,{R:10});
+    const QN=C('npn',460,380,0,{beta:100,name:'V1'}), QP=C('pnp',300,320,0,{beta:100,mx:1,name:'V2'});
+    const SS=C('switch',140,500,0,{closed:false,name:'S1 启动'}), ST=C('switch',330,380,0,{closed:true,name:'S2 停止'});
+    const pTop=P(260,80), pStart=P(400,500);
+    Wt(V1,0,R,0); Wt(R,1,L,0); Wt(L,1,QN,0); Wt(QN,2,G,0);
+    WP(R,0,pTop); PW(pTop,QP,0); Wt(QP,1,QN,0);
+    Wt(QP,2,ST,0); Wt(ST,1,QN,1);
+    Wt(V2,0,SS,0); WP(SS,1,pStart); PW(pStart,QN,1);
+  }
+  S.dirty=true; S.needSolve=true; S.simVn=null; S.simInit=null; S.simT=0; S.sig='';
+  S.chartData=null; S.chartSig=''; S.userView=false;
+  renderProp(); renderProbes(); fitView(); sweepChart();
+}
+[['series','① 最简单的串联电路（变阻器）'],['divider','② 电位器分压 + 小灯泡'],['switch','③ 三极管开关电路'],
+ ['rc','④ 电容充电（RC）'],['nightlight','⑤ 光控小夜灯（光敏电阻）'],['alarm','⑥ 温度报警器（热敏电阻）'],
+ ['current','⑦ 恒流源（NPN + 射极电阻）'],['mirror','⑧ 镜像恒流源（双 NPN）'],['latch','⑨ 自锁电路（启动 / 停止）']]
+  .forEach(o=>{ const op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; $('preset').appendChild(op); });
+$('preset').onchange=e=>{ if(e.target.value) loadPreset(e.target.value); };
+
+/* ---------- 图表交互：拖动可直接改阻值 ---------- */
+(function(){
+  const ch=$('chart');
+  const setR=e=>{ const D=S.chartData, G=S.chartGeom, c=D&&compById(D.tgtId); if(!c||!G) return;
+    const r=ch.getBoundingClientRect(), x=e.clientX-r.left;
+    setByR(c, G.x0+Math.min(1,Math.max(0,(x-G.m.l)/G.pw))*G.xspan);
+    markDirty(); renderProp(); };
+  let down=false;
+  ch.addEventListener('pointerdown',e=>{ if(!S.chartData) return; down=true; try{ch.setPointerCapture(e.pointerId);}catch(_){ } pushHist(); setR(e); });
+  ch.addEventListener('pointermove',e=>{ if(down) setR(e); });
+  ch.addEventListener('pointerup',()=>{ down=false; });
+})();
+
+/* ---------- 主循环 ---------- */
+function frame(ts){
+  const dt=Math.min(0.05,lastTs?(ts-lastTs)/1000:0); lastTs=ts; S.clock+=dt;
+  stepSim(dt);
+  draw(dt);
+  drawChart();
+  if(ts-lastUI>140){ lastUI=ts; renderLegend(); updateLive(); }
+  if(ts-lastChart>120){ lastChart=ts; sweepChart(); }
+  requestAnimationFrame(frame);
+}
+resize(); fitView(); renderProp(); renderCurrentLegend(); syncLabelUI(); applyChartOpen();
+cv.addEventListener('pointerup',clearLP); cv.addEventListener('pointercancel',clearLP); cv.addEventListener('pointerleave',clearLP);
+function loadFromHash(){
+  const h=(location.hash||'').replace('#','');
+  const ok=['series','divider','switch','rc','nightlight','alarm','current','mirror','latch'];
+  if(h.indexOf('circuit=')===0){
+    /* 用链接直接打开一份电路：circuit-sim.html#circuit=<JSON 的 base64url> */
+    let r={ok:false,err:'链接里的电路数据解码失败'};
+    try{ r=aiParse(b64uDecode(h.slice(8))); }catch(e){}
+    if(r.ok){ tplApply(r.tpl); aiSay('已从链接打开「'+r.tpl.name+'」'); }
+    else { loadPreset('series'); $('preset').value='series'; aiSay('链接里的电路打不开：'+r.err,true); }
+  } else { loadPreset(ok.indexOf(h)>=0?h:'series'); $('preset').value=ok.indexOf(h)>=0?h:'series'; }
+}
+loadFromHash();
+window.addEventListener('hashchange',()=>{ loadFromHash(); });
+S.hist=[];
+requestAnimationFrame(frame);
+window.addEventListener('load',()=>{ resize(); if(!S.userView) fitView(); });
+</script>
+</body>
+</html>

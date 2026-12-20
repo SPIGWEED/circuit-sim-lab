@@ -1,0 +1,49 @@
+{
+  "name": "circuit-sim-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "电路仿真实验室 Windows 桌面版",
+  "main": "main.js",
+  "author": "Circuit Sim",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64",
+    "test:exe": "node smoke-test.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "cn.trae.circuit-sim",
+    "productName": "电路仿真实验室",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "circuit-sim.html",
+      "assets/icon.png",
+      "assets/icon.ico",
+      "package.json"
+    ],
+    "asar": true,
+    "compression": "normal",
+    "win": {
+      "icon": "assets/icon.ico",
+      "artifactName": "电路仿真实验室.${ext}",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "requestExecutionLevel": "user"
+    }
+  }
+}
