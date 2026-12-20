@@ -14,16 +14,16 @@
 - **拖动变阻器实时曲线**：底部曲线图画出各等电位组电位随阻值变化的曲线，图上拖动就能改阻值
 - **模板与分享**：保存 / 导入 / 导出电路（`.circuit.json`），还能用 `circuit-sim.html#circuit=<base64url>` 链接直接打开一份电路
 - **框选、撤销/重做、触屏支持**：9 个内置示例电路（串联、分压、RC、光控小夜灯、温度报警、恒流源、镜像恒流源、自锁电路……）
-- **Windows 桌面版**：Electron 便携 EXE，见 [Releases](../../releases/latest)
+- **Windows 桌面版**：Electron 便携 EXE，见 [Releases](https://github.com/SPIGWEED/circuit-sim-lab/releases/latest)
 
 ## 快速开始
 
 **网页版**：下载本仓库，双击 `circuit-sim.html`（或用任意静态服务器托管）。
 
-**桌面版（Windows x64）**：到 [Releases](../../releases/latest) 下载 `电路仿真实验室.exe`，双击运行，无需安装。
+**桌面版（Windows x64）**：到 [Releases](https://github.com/SPIGWEED/circuit-sim-lab/releases/latest) 下载 `CircuitSimLab-v1.0.0-win-x64.exe`（文件内程序名为「电路仿真实验室」），双击运行，无需安装。
 > EXE 未购买代码签名证书，Windows SmartScreen 可能提示「未知发布者」，选择「仍要运行」即可。
 
-演示视频同样在 Releases 附件里：`电路仿真实验室-演示.mp4`。
+演示视频同样在 Releases 附件里：`CircuitSimLab-v1.0.0-demo.mp4`。
 
 ## 快捷键与操作
 
